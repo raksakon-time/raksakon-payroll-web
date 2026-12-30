@@ -7,10 +7,11 @@
 <meta name="theme-color" content="#2A3C76">
 <title>Payslip - โรงพยาบาลรักษ์สกล ดิเวลลอปเม้นท์ จำกัด</title>
 <script>try{var t=localStorage.getItem('theme');if(t==='pink'||t==='navy')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Kanit:wght@400;500;600;700&family=Prompt:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 /* ===== ธีมตามระบบลงเวลา (raksakon-time): โทนสว่าง เมนูลัด 4 คอลัมน์ ปุ่มเลื่อน ธีมสีสลับได้ ===== */
 :root{--primary:219 39 119;--secondary:157 23 77;--p50:253 242 248;--p100:252 231 243;--p200:251 207 232;--p300:249 168 212;--p400:244 114 182;--p500:236 72 153;--p600:219 39 119;--p700:190 24 93;--p800:157 23 77;--s900:#0f172a;--s800:#1e293b;--s700:#334155;--s600:#475569;--s500:#64748b;--s400:#94a3b8;--s300:#cbd5e1;--s200:#e2e8f0;--s100:#f1f5f9;--s50:#f8fafc;--g50:#ecfdf5;--g700:#047857;--g500:#10b981;--r50:#fff1f2;--r100:#ffe4e6;--r500:#f43f5e;--r600:#e11d48;--r700:#be123c;--soft:0 8px 24px rgba(15,23,42,.08);--pri:rgb(var(--primary));--bg:#f8fafc}
@@ -356,7 +357,7 @@ table{font-size:12px}th{padding:6px 4px}td{padding:6px 5px;word-break:break-word
     <div class="in">
       <div class="hd">
         <div class="org">
-          <img src="https://i.postimg.cc/xdvydStV/Gemini-Generated-Image-r3je2br3je2br3je.png" alt="Logo">
+          <img src="https://i.postimg.cc/xdvydStV/Gemini-Generated-Image-r3je2br3je2br3je.png" alt="Logo" loading="lazy" decoding="async">
           <div><b>บริษัท โรงพยาบาลรักษ์สกล<br>ดิเวลลอปเม้นท์ จำกัด</b><small>Raksakon Hospital Development Co., Ltd.</small><small>1446/47 ถนนรอบเมือง ตำบลธาตุเชิงชุม อำเภอเมือง จังหวัดสกลนคร 47000</small></div>
         </div>
         <div class="meta"><h4>ใบแจ้งยอดเงินเดือน<br><span>(PAYSLIP)</span></h4><div id="rRef"></div><div class="badge" id="rMonth"></div></div>
@@ -444,7 +445,7 @@ const $ = id => document.getElementById(id);
 const T = 'ม.ค.,ก.พ.,มี.ค.,เม.ย.,พ.ค.,มิ.ย.,ก.ค.,ส.ค.,ก.ย.,ต.ค.,พ.ย.,ธ.ค.'.split(',');
 const DEF = 'เลือกไฟล์ Excel (.xlsx, .xls, .csv)';
 // โหมดคู่: อยู่ใน Apps Script ใช้ google.script.run / โฮสต์ที่อื่น (GitHub Pages) เรียก Web app ผ่าน fetch
-const API_URL = 'https://script.google.com/macros/s/AKfycbwFyXat0o1qM1QtqwB31VWK4cv0_qjj6qHRx-JoXoiJmLQQpG9gjtQ8gdtvhvXR1cVksQ/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwFyXat0o1qM1QtqwB31VWK4cv0_qjj6qHRx-JoXoiJmLQQpG9gjtQ8gdtvhvXR1cVksQ/exec'; // GitHub Actions แทนที่ค่านี้ตอน build จาก Repository variable ชื่อ API_URL
 const inGAS = typeof google !== 'undefined' && google.script && google.script.run;
 async function api(fn, args) {
   if (!/^https:/.test(API_URL)) throw new Error('ยังไม่ได้ตั้งค่า API_URL ของเว็บแอป');
@@ -458,13 +459,20 @@ async function api(fn, args) {
 const run = (fn, ...a) => inGAS
   ? new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a))
   : api(fn, a);
+const LIBS = {xlsx: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', pdf: 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'}, libP = {};
+// โหลดไลบรารีหนัก (อ่าน Excel / สร้าง PDF) เฉพาะตอนที่ใช้ ทำให้หน้าแรกเบาลงมาก
+const lib = k => libP[k] || (libP[k] = new Promise((ok, no) => {
+  const e = document.createElement('script'); e.src = LIBS[k]; e.onload = ok;
+  e.onerror = () => { delete libP[k]; no(new Error('โหลดส่วนเสริมไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่')); };
+  document.head.appendChild(e);
+}));
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = v => (+v || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const store = {
   get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
 };
-let token = '', cur = '', slips = [], user = {}, masked = true, from = 'pHome', yr = '', stat = null, pending = null, hist = [], opening = false, idleAt = Date.now(), warned = false;
+let memo = {}, token = '', cur = '', slips = [], user = {}, masked = true, from = 'pHome', yr = '', stat = null, pending = null, hist = [], opening = false, idleAt = Date.now(), warned = false;
 const money = v => masked ? '฿ ••••••' : '฿ ' + fmt(v);
 const FM = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const mLabel = m => { const x = /^(\d{1,2})-(\d{4})$/.exec(m); return x ? FM[x[1] - 1] + ' ' + x[2] : m; };
@@ -533,12 +541,13 @@ on('bLogin', async () => {
   $('hi').textContent = r.name; $('hSub').textContent = 'พนักงาน · รหัส ' + id + (r.dept ? ' · DP ' + r.dept : '');
   $('pAva').textContent = $('ava').textContent;
   render(); go('pHome');
-  if (r.last !== 'นี่คือการเข้าใช้งานครั้งแรก') toast('เข้าใช้งานล่าสุด: ' + r.last);
+  memo = {}; if (r.d0) memo[r.d0.Month] = r.d0; // สลิปล่าสุดมากับการล็อกอินแล้ว เปิดดูได้ทันที
+  run('afterLogin', token).then(x => { if (x && x.last && x.last !== 'นี่คือการเข้าใช้งานครั้งแรก' && token) toast('เข้าใช้งานล่าสุด: ' + x.last); }).catch(() => {});
 });
 
 function logout(silent) {
   if (token && !silent) run('logout', token).catch(() => {});
-  token = ''; slips = []; masked = true; stat = null; pending = null;
+  token = ''; slips = []; memo = {}; masked = true; stat = null; pending = null;
   $('empPwd').value = ''; $('file').value = ''; $('fname').textContent = DEF; $('prev').hidden = true;
   $('bMask').innerHTML = '<i class="fa-solid fa-eye"></i>';
   if (!$('remember').checked) $('empId').value = '';
@@ -614,7 +623,7 @@ on('bAdmin', async () => {
   const n = new Date(), y = n.getFullYear() + 543;
   $('aMo').innerHTML = FM.map((f, i) => `<option value="${String(i + 1).padStart(2, '0')}"${i === n.getMonth() ? ' selected' : ''}>${f}</option>`).join('');
   $('aY').innerHTML = [y - 3, y - 2, y - 1, y, y + 1].map(v => `<option${v === y ? ' selected' : ''}>${v}</option>`).join(''); $('fname').textContent = DEF;
-  tab('tUp'); show('adm'); loadHist();
+  tab('tUp'); show('adm'); loadHist(); lib('xlsx').catch(() => {});
 });
 
 function tab(id) {
@@ -662,6 +671,7 @@ $('file').onchange = async e => {
   if (!f) return;
   let res;
   try {
+    await lib('xlsx');
     const wb = XLSX.read(await f.arrayBuffer(), {type: 'array'});
     res = readSheet(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header: 1, defval: '', raw: true}));
   } catch (x) { return notify('อ่านไฟล์ไม่ได้', x.message || 'ไฟล์ Excel ไม่ถูกต้อง'); }
@@ -757,10 +767,12 @@ function bahtText(amount) {
 
 async function openSlip(m) {
   if (opening) return;
-  opening = true; toast('กำลังเปิดสลิป…');
+  opening = true;
   try {
-    const d = await run('getPayslip', token, m);
+    let d = memo[m];
+    if (!d) { toast('กำลังเปิดสลิป…'); d = await run('getPayslip', token, m); if (d) memo[m] = d; }
     if (!d) return notify('ไม่พบข้อมูล', 'ไม่พบสลิปของรอบเดือนนี้');
+    run('logView', token, m).catch(() => {}); // บันทึกการเปิดดูแบบไม่ขวางหน้าจอ
     cur = d.Month;
     const t = (id, v) => $(id).textContent = v, n = Math.max(8, d.Earnings.length, d.Deductions.length);
     const rows = (a, cell) => { let h = a.map(cell).join(''); for (let i = a.length; i < n; i++) h += cell({}); return h; };
@@ -774,7 +786,7 @@ async function openSlip(m) {
     $('rDed').innerHTML = rows(d.Deductions, x => `<tr><td>${esc(x.desc) || '&nbsp;'}</td><td class="r">${x.amount == null ? '' : fmt(x.amount)}</td></tr>`);
     t('rTE', fmt(d.TotalEarning)); t('rTD', fmt(d.TotalDeduction));
     t('rNet', fmt(d.NetPay)); t('rNetTxt', '(' + bahtText(d.NetPay) + ')');
-    show('report');
+    show('report'); lib('pdf').catch(() => {}); // เตรียมไลบรารี PDF ไว้ล่วงหน้า
   } catch (e) { fail(e); } finally { opening = false; $('snack').hidden = true; }
 }
 $('bBack').onclick = () => go(from);
@@ -782,6 +794,7 @@ $('bBack').onclick = () => go(from);
 // windowWidth > 768 ทำให้ html2canvas เรนเดอร์เลย์เอาต์เดสก์ท็อปแม้เปิดจากมือถือ
 on('bPdf', async () => {
   scrollTo(0, 0);
+  await lib('pdf');
   await html2pdf().set({
     margin: 10, filename: `Payslip_${$('rName').textContent}_${cur}.pdf`,
     image: {type: 'jpeg', quality: 0.98},
