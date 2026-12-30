@@ -1,131 +1,184 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" data-theme="navy">
 <head>
 <base target="_top">
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2A3C76">
 <title>Payslip - โรงพยาบาลรักษ์สกล ดิเวลลอปเม้นท์ จำกัด</title>
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem('theme');if(t==='pink'||t==='navy')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Kanit:wght@400;500;600;700&family=Prompt:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<style>/* ===== ธีมตามตัวอย่าง: Navy #2A3C76 / Coral #FE696E / Periwinkle #89A0CF / Gray #F1F2F6 ===== */
-:root{--nv:#2A3C76;--co:#FE696E;--pw:#89A0CF;--bg:#F1F2F6;--tx:#1F2A4D;--mut:#6B7390;--ln:#E3E6EF;--soft:#E8ECF6;--err:#D43F46;--sh:0 4px 16px rgba(42,60,118,.08)}
+<style>
+/* ===== ธีมตามระบบลงเวลา (raksakon-time): โทนสว่าง เมนูลัด 4 คอลัมน์ ปุ่มเลื่อน ธีมสีสลับได้ ===== */
+:root{--primary:219 39 119;--secondary:157 23 77;--p50:253 242 248;--p100:252 231 243;--p200:251 207 232;--p300:249 168 212;--p400:244 114 182;--p500:236 72 153;--p600:219 39 119;--p700:190 24 93;--p800:157 23 77;--s900:#0f172a;--s800:#1e293b;--s700:#334155;--s600:#475569;--s500:#64748b;--s400:#94a3b8;--s300:#cbd5e1;--s200:#e2e8f0;--s100:#f1f5f9;--s50:#f8fafc;--g50:#ecfdf5;--g700:#047857;--g500:#10b981;--r50:#fff1f2;--r100:#ffe4e6;--r500:#f43f5e;--r600:#e11d48;--r700:#be123c;--soft:0 8px 24px rgba(15,23,42,.08);--pri:rgb(var(--primary));--bg:#f8fafc}
+html[data-theme=navy]{--primary:42 60 118;--secondary:214 57 63;--p50:243 245 251;--p100:232 236 247;--p200:211 218 238;--p300:182 195 230;--p400:137 160 207;--p500:91 115 179;--p600:42 60 118;--p700:36 52 104;--p800:31 44 88}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{overflow-x:hidden}
-body{margin:0;font-family:Prompt,Sarabun,sans-serif;background:var(--bg);color:var(--tx);font-size:14px}
-.ms{font-family:'Material Symbols Outlined';font-weight:400;font-style:normal;font-size:24px;line-height:1;display:inline-block;font-feature-settings:'liga';user-select:none}
-#app,#shell,#adm{max-width:480px;margin:0 auto;min-height:100vh;position:relative;background:var(--bg)}
-#adm{max-width:640px}
-@media(min-width:481px){#app,#shell,#adm{box-shadow:0 0 40px rgba(42,60,118,.12)}}
+body{margin:0;font-family:Anuphan,Kanit,sans-serif;background:var(--bg);color:var(--s800);font-size:15px;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+h1,h2,h3,h4,.fh,dialog h3,.btn,.rt-kan b{font-family:Kanit,Anuphan,sans-serif;letter-spacing:.1px}
+.col{width:100%;max-width:448px;margin:0 auto;padding:12px 16px 24px}
+.col.w{max-width:720px}
+.topline{height:3px;background:linear-gradient(90deg,rgb(var(--p200)),rgb(var(--p400)),rgb(var(--p200)))}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.pg{animation:up .4s ease both}
+.ft{margin:18px 0 4px;text-align:center;font-size:12px;color:var(--s500);line-height:1.7}
+.empty{text-align:center;color:var(--s500);padding:32px 16px;font-size:14px;line-height:1.7}
+.card{background:#fff;border:1px solid var(--s200);border-radius:24px;box-shadow:0 2px 10px rgba(15,23,42,.05);padding:18px}
+.ch{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:17px;font-weight:600;color:var(--s800)}.ch i{color:var(--pri)}
+.note{margin:12px 2px 0;font-size:13px;color:var(--s500)}
 
-/* header สีกรม + แผ่นมนซ้อนทับ */
-.hdr{background:var(--nv);color:#fff;padding:12px 20px 54px}
-.hb{display:flex;align-items:center;justify-content:space-between;height:48px}
-.ttl{flex:1;text-align:center;font-size:17px;font-weight:600}
-.ava{width:36px;height:36px;border-radius:50%;background:var(--pw);color:#fff;display:grid;place-items:center;font-weight:600}
-.ib{width:40px;height:40px;border:0;border-radius:50%;background:none;color:#fff;display:grid;place-items:center;cursor:pointer}
-.item .ib{color:var(--mut)}
-.hello{font-size:14px;margin-top:8px;overflow-wrap:anywhere}
-.stats{display:flex;gap:20px;margin-top:10px}.stats small{display:block;color:var(--pw);font-size:12px}
-.stats b{font-size:22px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.sheet{position:relative;margin-top:-30px;background:var(--bg);border-radius:28px 28px 0 0;padding:20px 16px 96px;min-height:60vh}
-.sheet.w{background:#fff;padding-bottom:32px;min-height:calc(100vh - 210px)}
-.logo{width:72px;height:72px;border-radius:18px;object-fit:contain;background:#fff;padding:4px;margin:8px 0 10px}
-.h1{margin:0;font-size:22px;font-weight:600}.sb{font-size:13px;color:var(--pw)}
-.st{margin:0 0 18px;font-size:18px;font-weight:600;color:var(--nv)}
-.tabs2{display:flex;gap:4px;overflow-x:auto;margin-top:6px}
-.tb{background:none;border:0;border-bottom:3px solid transparent;color:var(--pw);font:inherit;font-weight:500;padding:10px 16px;cursor:pointer;white-space:nowrap}
-.tb.act{color:#fff;border-color:var(--co)}
-.av2{width:84px;height:84px;border-radius:50%;background:var(--pw);border:4px solid #fff;margin:6px auto 10px;display:grid;place-items:center;color:#fff}.av2 .ms{font-size:44px}
-.pn{display:block;font-size:18px;font-weight:600;overflow-wrap:anywhere}
+/* ล็อกอิน */
+.lg{position:relative;min-height:100vh;background:#fff;overflow:hidden;display:flex;justify-content:center}
+.lg .blob{position:absolute;top:-90px;right:-70px;width:240px;height:240px;border-radius:50%;background:rgb(var(--p100))}
+.lg .in{position:relative;width:100%;max-width:448px;padding:0 28px;display:flex;flex-direction:column;min-height:100vh}
+.lg .lgo{position:absolute;top:40px;right:34px;width:64px;height:64px;border-radius:22px;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:28px;box-shadow:0 10px 15px -3px rgb(var(--primary)/.3)}
+.lg .tl{margin-top:150px}
+.lg h1{margin:0;font-size:34px;line-height:1.2;font-weight:600;color:var(--s800)}
+.lg .tl p{margin:6px 0 0;font-size:16px;color:var(--s500)}
+.lg form,.lg .frm{margin-top:36px;display:flex;flex-direction:column;gap:18px}
+.lg .bt{margin-top:auto;padding:32px 0 28px;text-align:center;font-size:14px;color:var(--s500)}
+.lk{border:0;background:none;padding:0;font:inherit;font-weight:600;color:rgb(var(--p700));cursor:pointer}.lk:hover{text-decoration:underline}
+.lk.m{display:inline-block;margin-top:10px;font-size:13px;font-weight:500;color:var(--s500)}
 
-/* ฟอร์ม: ช่องสีเทาอ่อน มุมมน ป้ายชื่ออยู่ด้านบน */
-.tf{position:relative;display:flex;flex-direction:column;margin-bottom:14px;text-align:left}
-.tf label{order:-1;font-size:12px;color:var(--mut);margin:0 0 6px 4px}
-.tf input,.tf select{width:100%;height:48px;border:2px solid transparent;border-radius:12px;background:var(--bg);color:var(--tx);font:inherit;font-size:15px;padding:0 14px 0 44px}
-.tf input:focus,.tf select:focus{outline:0;border-color:var(--nv);background:#fff}
-.tf>span.ms{position:absolute;left:12px;top:37px;color:var(--pw);font-size:22px}
-#empPwd,#aPwd{padding-right:52px}
-.eye{position:absolute;right:4px;top:28px;width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--mut);cursor:pointer}
-.tf2{display:flex;gap:12px}.tf2 .tf{flex:1;min-width:0}
-.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mut);margin:0 0 18px;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--nv)}
-.err{background:#FFE3E4;color:var(--err);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:500;margin:0 0 12px}
-.link{display:block;margin:14px auto 0;border:0;background:none;color:var(--nv);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
-.credit{margin-top:24px;font-size:11px;color:var(--mut);text-align:center;line-height:1.6}
+/* ฟอร์ม */
+.fld label{display:block;margin:0 0 6px;font-size:13px;font-weight:600;color:var(--s700)}
+.iw{position:relative}
+.iw input,.iw select{width:100%;height:52px;border:1.5px solid var(--s200);border-radius:16px;padding:0 16px;font:inherit;font-size:16px;color:var(--s800);background:#fff;outline:0;transition:.2s;appearance:none;-webkit-appearance:none}
+.iw select{padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
+.iw input::placeholder{color:var(--s400)}
+.iw input:focus,.iw select:focus{border-color:var(--pri);box-shadow:0 0 0 4px rgb(var(--primary)/.1)}
+.iw.p input{padding-right:56px}
+.eye{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;border-radius:12px;background:none;color:var(--s500);cursor:pointer}.eye:hover{color:var(--pri)}
+.two{display:flex;gap:12px}.two .fld{flex:1;min-width:0}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px;color:var(--s700);cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--pri)}
+.al{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;font-size:14px;font-weight:500;text-align:left}
+.al::before{content:"\f071";font-family:"Font Awesome 6 Free";font-weight:900;flex:none;margin-top:1px}
+.al.e{background:var(--r50);border:1px solid var(--r100);color:var(--r700)}
 
-/* ปุ่มทรงแคปซูล */
-.btn{width:100%;height:48px;border:0;border-radius:100px;padding:0 20px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:filter .15s}
-.btn .ms{font-size:20px}.btn:hover{filter:brightness(.94)}.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn:focus-visible,.ib:focus-visible,.tb:focus-visible{outline:3px solid var(--pw);outline-offset:2px}
-.btn+.btn{margin-top:12px}
-.filled{background:var(--nv);color:#fff}
-.btn.co,.danger.filled{background:var(--co);color:#fff}
-.tonal{background:var(--soft);color:var(--nv)}
-.outl{background:#fff;color:var(--nv);border:2px solid var(--nv)}
-.danger.outl{color:var(--err);border-color:var(--err)}
-.row2{display:flex;gap:12px}.row2 .btn,.row2 .btn+.btn{margin:0;flex:1}
-.dash{border-top:2px dashed #D5D9E6;margin:16px 0}
+/* ปุ่ม */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;padding:0 20px;border:0;border-radius:999px;font-size:16px;font-weight:600;cursor:pointer;transition:.2s}
+.btn:active{scale:.97}.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn:focus-visible,.hb:focus-visible,.tl2:focus-visible,.item:focus-visible,.cp:focus-visible,.sl-k:focus-visible,.seg button:focus-visible,.nx:focus-visible{outline:3px solid rgb(var(--p300));outline-offset:2px}
+.btn+.btn{margin-top:10px}
+.pri{color:#fff;background:linear-gradient(90deg,rgb(var(--primary)),rgb(var(--p400)));box-shadow:0 10px 15px -3px rgb(var(--primary)/.3)}.pri:hover{transform:translateY(-1px)}
+.sc{background:var(--s100);color:var(--s700)}.sc:hover{background:var(--s200)}
+.dg{color:#fff;background:linear-gradient(90deg,var(--r600),var(--r500));box-shadow:0 10px 15px -3px rgba(225,29,72,.25)}
+.dgo{background:#fff;color:var(--r600);border:1.5px solid var(--r100)}.dgo:hover{background:var(--r50)}
+.rw{display:flex;gap:10px}.rw .btn,.rw .btn+.btn{margin:0;flex:1}
 .spin{animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
 
-/* การ์ด / รายการ */
-.cd{background:#fff;border-radius:20px;box-shadow:var(--sh);padding:18px;margin-bottom:16px}
-.panel{background:#fff;border-radius:20px;box-shadow:var(--sh);padding:18px}
-.ct{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-weight:600;font-size:15px}.ct small{color:var(--mut);font-weight:400;font-size:12px}
-.donut{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.lg{display:flex;flex-direction:column;gap:12px;font-size:12px;color:var(--mut);flex:1;min-width:0}
-.lg div{display:flex;align-items:center;gap:8px}.lg i{width:8px;height:8px;border-radius:50%;flex:none}
-.lg b{color:var(--tx);font-weight:600;margin-left:auto;font-variant-numeric:tabular-nums}
-.dn{position:relative;width:132px;height:132px;flex:none}.dn svg{width:100%;height:100%;transform:rotate(-90deg)}
-.dn span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:var(--nv)}
-.dn small{font-size:10px;font-weight:400;color:var(--mut)}
-h3.sec{font-size:15px;font-weight:600;margin:22px 4px 10px;color:var(--tx)}
-.item{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin-bottom:10px;border:2px solid transparent;border-radius:16px;background:#fff;box-shadow:var(--sh);color:inherit;font:inherit;text-align:left;cursor:pointer}
-.item:hover,.item:focus-visible{border-color:var(--nv);outline:0}.item.st{cursor:default}.item.st:hover{border-color:transparent}
-.item .ic{width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--nv);display:grid;place-items:center;flex:none;font-size:22px}
-.item .tx{flex:1;min-width:0}.item .tx b{display:block;font-weight:600;color:var(--nv);font-size:14px}.item .tx small{color:var(--mut);font-size:12px}
-.item .v{text-align:right;font-weight:700;color:var(--nv);font-variant-numeric:tabular-nums;font-size:14px}
-.item .v small{display:block;color:var(--co);font-size:11px;font-weight:500}
-.sx{flex:1;text-align:center;border-right:1px solid var(--ln)}.sx:last-child{border:0}
-.sx b{display:block;font-size:17px;color:var(--nv)}.sx small{color:var(--mut);font-size:11px}
-.empty{text-align:center;color:var(--mut);padding:36px 16px;font-size:14px}
-.sub{color:var(--mut);font-size:12px;margin:12px 4px 0}
-.snack{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);max-width:90vw;background:var(--nv);color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;z-index:20;box-shadow:var(--sh)}
+/* หัวหน้าแอป */
+.hd2{display:flex;align-items:center;gap:12px;padding:6px 2px 12px}
+.ava{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:Kanit,sans-serif;font-size:19px;font-weight:600;background:linear-gradient(135deg,rgb(var(--p400)),rgb(var(--p700)));box-shadow:0 0 0 3px #fff,0 0 0 4px var(--s200)}
+.hd2 .who{flex:1;min-width:0}
+.hd2 .gr{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--s500)}.hd2 .gr i{color:rgb(var(--p500));font-size:11px}
+.hd2 .nm{display:block;font-family:Kanit,sans-serif;font-size:18px;font-weight:600;line-height:1.25;color:var(--s800);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hd2 .rl{font-size:12px;color:var(--s500);letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hacts{display:flex;gap:2px}
+.hb{width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--s700);display:grid;place-items:center;font-size:17px;cursor:pointer;transition:.2s}.hb:hover{background:var(--s100);color:var(--pri)}
+.sub{display:flex;align-items:center;gap:10px;padding:6px 0 14px}
+.sub h2{margin:0;font-size:20px;font-weight:600}
+.sub .hb{background:#fff;border:1px solid var(--s200)}
 
-/* เมนูล่าง */
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;height:68px;background:#fff;display:flex;box-shadow:0 -4px 16px rgba(42,60,118,.08);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;background:none;color:#AEB5CB;font:inherit;font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
-nav .ms{font-size:26px}nav .act{color:var(--nv);font-weight:700}nav .act .ms{font-variation-settings:'FILL' 1}
+/* การ์ดหลัก + ปุ่มเลื่อน */
+.hero{border:1px solid var(--s200);border-radius:26px;box-shadow:var(--soft);padding:18px;overflow:hidden;background:#fff linear-gradient(145deg,#fff 35%,rgb(var(--primary)/.07))}
+.hero .top{display:flex;gap:8px}.hero .lf{flex:1;min-width:0}
+.hero h2{margin:0;font-size:19px;font-weight:600;line-height:1.25;color:var(--s800)}
+.hero .dt{margin:2px 0 0;font-size:14px;color:var(--s500)}
+.hero .st{margin:8px 0 0;font-family:Kanit,sans-serif;font-size:18px;font-weight:600;color:var(--s500)}
+.chp{display:inline-block;margin:8px 6px 0 0;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.chp.g{background:var(--g50);color:var(--g700)}.chp.rd{background:var(--r50);color:var(--r700)}.chp.s{background:var(--s100);color:var(--s700)}
+.hero .nt{display:flex;align-items:baseline;gap:8px;margin-top:12px;flex-wrap:wrap}
+.big{font-family:Prompt,sans-serif;font-size:34px;line-height:1.1;font-weight:700;color:var(--s800);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.nt small{font-size:12px;font-weight:500;color:var(--s500)}
+.art{flex:none;align-self:flex-start;width:96px;height:112px;position:relative}
+.art .b1{position:absolute;right:0;top:0;width:84px;height:84px;border-radius:50%;background:rgb(var(--primary)/.1)}
+.art .b2{position:absolute;right:20px;top:18px;width:62px;height:62px;border-radius:20px;transform:rotate(-8deg);display:grid;place-items:center;color:#fff;font-size:26px;background:linear-gradient(135deg,rgb(var(--p400)),rgb(var(--p700)));box-shadow:0 10px 15px -3px rgb(var(--primary)/.3)}
+.art .b3{position:absolute;left:6px;bottom:6px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:#fff;color:rgb(var(--p600));box-shadow:0 4px 12px rgba(15,23,42,.12)}
+.sl{margin-top:16px}
+.sl-t{position:relative;width:100%;height:64px;border-radius:999px;overflow:hidden;user-select:none;-webkit-user-select:none;background:rgb(var(--primary)/.1)}
+.sl-f{position:absolute;inset:0 auto 0 0;border-radius:999px;background:rgb(var(--primary)/.2);width:64px;transition:width .3s}
+.sl-l{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;padding-left:56px;font-family:Kanit,sans-serif;font-size:17px;font-weight:600;white-space:nowrap;pointer-events:none;color:var(--pri)}.sl-l i{font-size:14px;opacity:.6}
+.sl-k{position:absolute;top:4px;left:4px;width:56px;height:56px;border:0;border-radius:50%;background:var(--pri);color:#fff;font-size:20px;display:grid;place-items:center;cursor:grab;box-shadow:0 4px 8px rgba(15,23,42,.25);transition:left .3s;touch-action:none}
+.sl-k:active{cursor:grabbing}
+.sl.on .sl-k,.sl.on .sl-f{transition:none}
+.sl-h{margin:8px 0 0;text-align:center;font-size:14px;font-weight:600;color:var(--pri)}
 
-/* แท็บ / อัปโหลด / ตั๋วสรุป (มีรอยบากแบบตัวอย่าง) */
-.tabs{display:flex;margin-bottom:16px}
-.tabs button{flex:1;height:44px;border:0;border-bottom:3px solid var(--ln);background:none;font:inherit;font-weight:500;color:var(--mut);cursor:pointer}
-.tabs .act{color:var(--nv);font-weight:600;border-color:var(--co)}
-.drop{display:flex;flex-direction:column;align-items:center;gap:8px;border:2px dashed var(--pw);background:#fff;border-radius:16px;padding:22px 12px;cursor:pointer;font-size:13px;font-weight:500;color:var(--mut);word-break:break-all;text-align:center}
-.drop .ms{font-size:32px;color:var(--pw)}
-.hint{font-size:12px;color:var(--mut);line-height:1.6;margin:12px 2px 0}
-.prev{position:relative;background:#fff;border-radius:16px;box-shadow:var(--sh);padding:16px 18px;margin:0 0 20px}
-.pr{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pr small{display:block;color:var(--mut);font-size:11px}.pr b{font-size:14px;color:var(--nv)}.mp{font-size:11px!important;font-weight:500;word-break:break-word}
-.tk{position:relative;border-top:2px dashed #D5D9E6;margin:16px 0}
-.tk::before,.tk::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg)}.tk::before{left:-28px}.tk::after{right:-28px}
-.tot{display:flex;justify-content:space-between;align-items:center;color:var(--nv);font-weight:500}.tot b{color:var(--co);font-size:20px}
-.warn{display:block;margin-top:10px;color:var(--err);font-weight:600;font-size:12px}
+/* เมนูลัด */
+.qa{margin-top:12px;border:1px solid var(--s200);border-radius:24px;background:#fff;box-shadow:0 2px 10px rgba(15,23,42,.05);padding:16px 8px 8px;display:grid;grid-template-columns:repeat(4,1fr);row-gap:4px}
+.tl2{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;border-radius:16px;padding:4px 2px 8px;font-size:13px;line-height:1.25;font-weight:500;color:var(--s700);cursor:pointer;transition:background .2s}.tl2:hover{background:var(--s50)}.tl2:active{background:var(--s100)}
+.tl2 .ti{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;font-size:20px}
+.tl2 span.tx{text-align:center}
+.c-in{background:#eef2ff;color:#4338ca}.c-em{background:#ecfdf5;color:#047857}.c-pk{background:#fdf2f8;color:#be185d}.c-or{background:#fff7ed;color:#c2410c}.c-sk{background:#f0f9ff;color:#0369a1}.c-vi{background:#f5f3ff;color:#6d28d9}.c-te{background:#f0fdfa;color:#0f766e}.c-sl{background:#f1f5f9;color:#334155}
+.nx{margin-top:12px;width:100%;display:flex;align-items:center;gap:12px;border:1px solid var(--s200);border-radius:16px;background:#fff;padding:8px 12px;text-align:left;font:inherit;color:inherit;cursor:pointer;transition:.2s}.nx:hover:not(:disabled){background:var(--s50)}.nx:disabled{cursor:default}
+.nx .d{flex:none;width:44px;height:44px;border-radius:12px;background:#fff;border:1px solid var(--s200);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:var(--s400)}
+.nx .d b{font-family:Kanit,sans-serif;font-size:15px;color:var(--s800)}.nx .d small{font-size:11px;font-weight:600;color:var(--s500);margin-bottom:2px}
+.nx .m{flex:1;min-width:0}.nx .m small{display:block;font-size:12px;font-weight:600;color:var(--s500)}.nx .m b{display:block;font-size:15px;font-weight:700;color:var(--s800);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nx .a{font-size:12px;font-weight:700;color:var(--pri);white-space:nowrap}
+.upd{padding-top:10px;text-align:center;font-size:12px;color:var(--s500)}
 
-/* dialog */
-dialog{border:0;border-radius:24px;padding:24px 20px;width:calc(100% - 32px);max-width:380px;background:#fff;color:var(--tx);text-align:center;box-shadow:0 8px 32px rgba(42,60,118,.25)}
-dialog::backdrop{background:rgba(42,60,118,.45);backdrop-filter:blur(2px)}
-dialog h3{margin:0 0 10px;font-size:20px;font-weight:600;color:var(--nv)}
-dialog p{margin:0 0 18px;font-size:13px;line-height:1.6;color:var(--mut)}
-.ico{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;margin:0 auto 12px;background:var(--soft);color:var(--nv)}.ico.e{background:#FFE3E4;color:var(--err)}
+/* รายการ */
+.list{display:grid;gap:10px}
+.item{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:#fff;border:1px solid var(--s200);border-radius:16px;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:.2s}
+button.item:hover{background:var(--s50)}
+.item.nc{cursor:default}
+.item .ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgb(var(--primary)/.1);color:var(--pri);font-size:17px}
+.item .tx{flex:1;min-width:0}.item .tx b{display:block;font-size:15px;font-weight:700;color:var(--s800)}
+.item .tx small{display:block;color:var(--s500);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item.nc .tx small{white-space:normal}
+.item .v{text-align:right;white-space:nowrap;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;color:var(--s800)}.item .v small{display:block;font-weight:600;color:var(--r600);font-size:12px}
+@media(max-width:640px){.item.nc .v{display:none}}
+.item .go{color:var(--s300);font-size:12px}
+.del{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:var(--r50);color:var(--r500);cursor:pointer}.del:hover{background:var(--r100)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px}
+.cp{flex:none;padding:8px 18px;border:1px solid var(--s200);border-radius:999px;background:#fff;color:var(--s600);font-size:14px;font-weight:600;cursor:pointer;transition:.2s}
+.cp.act{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 4px 8px rgb(var(--primary)/.25)}
 
+/* บัญชี */
+.prof{text-align:center}
+.prof .ava{width:80px;height:80px;margin:0 auto 10px;font-size:32px}
+.pn{display:block;font-family:Kanit,sans-serif;font-size:19px;font-weight:600;overflow-wrap:anywhere}
+.tri{display:flex;margin-top:16px;padding-top:14px;border-top:1px solid var(--s100)}
+.tri div{flex:1;min-width:0;text-align:center;border-right:1px solid var(--s100)}.tri div:last-child{border:0}
+.tri b{display:block;font-size:17px;font-weight:700;color:var(--pri);overflow-wrap:anywhere}.tri small{font-size:12px;color:var(--s500)}
+.stk>*+*{margin-top:12px}
+
+/* แอดมิน */
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--s100);margin-bottom:14px}
+.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 6px;border:0;border-radius:999px;background:none;color:var(--s600);font-family:Kanit,sans-serif;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;transition:.2s}
+.seg button.act{background:#fff;color:var(--pri);box-shadow:0 2px 8px rgba(15,23,42,.1)}
+.drop{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 16px;border:2px dashed var(--s300);border-radius:18px;background:var(--s50);cursor:pointer;text-align:center;font-weight:600;font-size:14px;color:var(--s600);transition:.2s}
+.drop:hover{border-color:rgb(var(--p400));background:rgb(var(--primary)/.05)}.drop i{font-size:28px;color:var(--pri)}
+.hint{margin:12px 2px 0;font-size:13px;line-height:1.7;color:var(--s500)}
+.prev{background:#fff;border:1px solid var(--s200);border-radius:20px;box-shadow:var(--soft);padding:18px;margin:14px 0}
+.pr{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pr small{display:block;font-size:12px;color:var(--s500)}.pr b{font-size:15px;color:var(--s800)}.mp{font-size:12px!important;font-weight:600;word-break:break-word}
+.tk{position:relative;margin:16px -18px;border-top:2px dashed var(--s300)}
+.tk::before,.tk::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg)}.tk::before{left:-10px}.tk::after{right:-10px}
+.tot{display:flex;justify-content:space-between;align-items:center;font-weight:600;color:var(--s600)}.tot b{font-size:21px;color:var(--pri)}
+.warn{display:block;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--r50);border:1px solid var(--r100);color:var(--r700);font-size:13px;font-weight:600}
+/* กล่องโต้ตอบ + แจ้งเตือน */
+dialog{border:0;border-radius:28px;padding:26px 22px;width:calc(100% - 32px);max-width:400px;background:#fff;color:var(--s800);text-align:center;box-shadow:0 25px 50px -12px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(15,23,42,.55);backdrop-filter:blur(4px)}
+dialog[open]{animation:up .3s ease both}
+dialog h3{margin:0 0 8px;font-size:22px;font-weight:600}
+dialog p{margin:0 0 18px;font-size:14px;line-height:1.7;color:var(--s500)}
+dialog .fld{text-align:left;margin-bottom:14px}
+.di{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:rgb(var(--primary)/.1);color:var(--pri);box-shadow:0 0 0 8px rgb(var(--primary)/.05)}
+.di.e{background:var(--r50);color:var(--r500);box-shadow:0 0 0 8px rgba(255,241,242,.7)}
+.dash{margin:14px 0;border-top:2px dashed var(--s200)}
+.snack{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60;max-width:90vw;padding:12px 20px;border-radius:14px;background:var(--s900);color:#fff;font-size:14px;font-weight:500;box-shadow:0 10px 15px -3px rgba(0,0,0,.3)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ===== Payslip (A4) — คงเป็นเอกสารทางการ ขาว-ดำ ===== */
-#slip{font-family:Sarabun,sans-serif}
 #report{padding:24px 16px 48px;flex-direction:column;align-items:center}
 #report:not([hidden]){display:flex}
-.bar{width:100%;max-width:820px;display:flex;justify-content:space-between;gap:8px;margin-bottom:16px}
-.bar div{display:flex;gap:8px}
-.bar .btn{width:auto;padding:0 16px}.bar .btn+.btn{margin:0}
-#slip{width:100%;max-width:820px;background:#fff;color:#000;padding:50px;border:1px solid var(--olv);border-radius:4px;position:relative;overflow:hidden}
+.rb{width:100%;max-width:820px;display:flex;justify-content:space-between;gap:8px;margin-bottom:16px}
+.rb div{display:flex;gap:8px}.rb .btn{width:auto;height:auto;padding:10px 18px;font-size:14px;border-radius:12px}.rb .btn+.btn{margin:0}
+#slip{font-family:Anuphan,Sarabun,sans-serif;width:100%;max-width:820px;background:#fff;color:#000;padding:50px;border:1px solid var(--s300);border-radius:4px;position:relative;overflow:hidden}
 .wm{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:60px;font-weight:700;line-height:1.2;color:rgba(0,0,0,.03);transform:rotate(-40deg);text-align:center;white-space:nowrap}
 .in{position:relative}
 .hd{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid #000;padding-bottom:20px;margin-bottom:20px}
@@ -155,13 +208,9 @@ tfoot td{border-top:1px solid #000;font-weight:700;background:#f8fafc;padding:10
 #slip{padding:20px 15px}.hd{flex-direction:column}.meta{text-align:left}.info{grid-template-columns:1fr}
 .cols{flex-direction:column;border:0;gap:12px}.col,.col+.col{border:1px solid #000}
 .net{flex-direction:column}.net .v,.net .w{text-align:center}.sig{flex-direction:column;align-items:center;gap:24px}}
-@media print{body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}#app,#shell,#adm,.bar,.snack{display:none!important}#report{padding:0}#slip{border:0;padding:0;max-width:none}@page{size:A4;margin:15mm}}
-
+@media print{body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}#app,#shell,#adm,.rb,.snack{display:none!important}#report{padding:0}#slip{border:0;padding:0;max-width:none}@page{size:A4;margin:15mm}}
 @media screen and (max-width:480px){
-.bar .btn{height:36px}
-/* สลิป */
-#report{padding:12px 8px 32px}
-.bar .btn{height:36px;padding:0 12px;font-size:13px}
+#report{padding:12px 8px 32px}.rb .btn{padding:9px 12px;font-size:13px}
 #slip{padding:16px 12px}
 .org{gap:10px}.org img{width:48px;height:48px}.org b{font-size:15px}.org small{font-size:11px}
 .meta h4{font-size:19px}.meta h4 span{font-size:13px}.badge{font-size:12px}
@@ -169,138 +218,137 @@ tfoot td{border-top:1px solid #000;font-weight:700;background:#f8fafc;padding:10
 table{font-size:12px}th{padding:6px 4px}td{padding:6px 5px;word-break:break-word}tfoot td{padding:8px 5px}
 .c{width:40px}.r{width:76px}
 .net{padding:12px}.net .t{font-size:15px}.net .v{font-size:22px}.net .w{font-size:12px}
-.cert{margin-top:24px;font-size:11px}.sig div{font-size:12px}.conf{font-size:11px}.wm{font-size:34px}
-}
+.cert{margin-top:24px;font-size:11px}.sig div{font-size:12px}.conf{font-size:11px}.wm{font-size:34px}}
+.iw .lf{display:none}
+#bUp{margin-top:14px}
 </style>
 </head>
 <body>
-
 <!-- ===== เข้าสู่ระบบ ===== -->
 <div id="app">
-  <div class="hdr" style="text-align:center;padding-bottom:58px">
-    <img class="logo" src="https://i.postimg.cc/26jxPPq9/Squre-profile-pink-bg.jpg" alt="Logo">
-    <h1 class="h1">Raksakon Payroll</h1><div class="sb">ระบบสลิปเงินเดือนพนักงาน</div>
+  <div class="lg"><div class="blob" aria-hidden="true"></div>
+    <div class="in">
+      <div class="lgo" aria-hidden="true"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+      <div class="tl"><h1>รักษ์สกล Payslip</h1><p>ตรวจสอบสลิปเงินเดือนของคุณ</p></div>
+      <section id="login" class="frm">
+        <div class="fld"><label for="empId">รหัสพนักงาน</label><div class="iw"><input id="empId" placeholder="เช่น 1101" autocomplete="off" inputmode="numeric"></div></div>
+        <div class="fld"><label for="empPwd">รหัสผ่าน</label><div class="iw p"><input id="empPwd" type="password" placeholder="••••••••" autocomplete="off"><button type="button" class="eye" data-eye="empPwd" aria-label="แสดงรหัสผ่าน"><i class="fa-solid fa-eye"></i></button></div></div>
+        <label class="chk"><input type="checkbox" id="remember"> จดจำรหัสพนักงานในเครื่องนี้</label>
+        <div id="lErr" class="al e" hidden></div>
+        <button class="btn pri" id="bLogin">เข้าสู่ระบบ</button>
+      </section>
+      <p class="bt">ลืมรหัสผ่าน? <button class="lk" id="bForgot">ตั้งรหัสผ่านใหม่ด้วยอีเมล</button><br><button class="lk m" id="bAdminOpen"><i class="fa-solid fa-gear"></i> สำหรับผู้ดูแลระบบ</button><span style="display:block;margin-top:14px;font-size:12px">&copy; Raksakon Payroll · ข้อมูลเป็นความลับ</span></p>
+    </div>
   </div>
-  <section id="login" class="sheet w">
-    <h2 class="st">เข้าสู่ระบบ</h2>
-    <div class="tf"><input id="empId" placeholder=" " autocomplete="off"><label for="empId">รหัสพนักงาน</label><span class="ms">badge</span></div>
-    <div class="tf"><input id="empPwd" type="password" placeholder=" " autocomplete="off"><label for="empPwd">รหัสผ่าน</label><span class="ms">lock</span><button type="button" class="eye ms" data-eye="empPwd" aria-label="แสดงรหัสผ่าน">visibility</button></div>
-    <label class="chk"><input type="checkbox" id="remember"> จดจำรหัสพนักงานของฉัน</label>
-    <div id="lErr" class="err" hidden></div>
-    <button class="btn filled" id="bLogin">เข้าสู่ระบบ</button>
-    <button class="link" id="bForgot">ลืมรหัสผ่าน?</button>
-    <button class="link" id="bAdminOpen" style="color:var(--mut)"><span class="ms" style="font-size:14px;vertical-align:middle">settings</span> สำหรับผู้ดูแลระบบ</button>
-    <div class="credit"><span class="ms" style="font-size:14px;vertical-align:middle;color:#2E9E6B">verified_user</span> การเชื่อมต่อปลอดภัย · ข้อมูลเป็นความลับ<br>พัฒนาระบบโดย @นายประกิจจา ดวงสุภา HRM 042712800</div>
-  </section>
 </div>
 
 <!-- ===== พนักงาน ===== -->
 <div id="shell" hidden>
-  <div class="hdr">
-    <div class="hb">
-      <div class="ava" id="ava"></div><div class="ttl" id="ttl">หน้าหลัก</div>
-      <button class="ib" id="bMask" aria-label="แสดงหรือซ่อนจำนวนเงิน"><span class="ms">visibility</span></button>
-    </div>
-    <div id="hx-pHome"><div class="hello" id="hi"></div>
-      <div class="stats"><div><small>รายรับสุทธิล่าสุด</small><b id="sNet">-</b></div><div><small>งวด</small><b id="sMon">-</b></div></div></div>
-    <div id="hx-pSlips" hidden><div class="tabs2" id="years"></div></div>
-    <div id="hx-pAcc" hidden style="text-align:center"><div class="av2"><span class="ms">person</span></div><b class="pn" id="pName"></b></div>
-  </div>
-  <main class="sheet">
-    <section id="pHome">
-      <div class="cd" id="dCard">
-        <div class="ct">รายรับและรายการหัก <small id="dMon"></small></div>
-        <div class="donut">
-          <div class="lg">
-            <div><i style="background:#5B8DD9"></i>สุทธิ<b id="lgN"></b></div>
-            <div><i style="background:#FE696E"></i>รายการหัก<b id="lgD"></b></div>
+  <div class="topline"></div>
+  <div class="col">
+    <header class="hd2" id="hd2">
+      <div class="ava" id="ava" aria-hidden="true"></div>
+      <div class="who"><span class="gr"><i class="fa-solid fa-pen-nib"></i><span id="hGr"></span></span><b class="nm" id="hi"></b><span class="rl" id="hSub"></span></div>
+      <div class="hacts">
+        <button class="hb" id="bMask" aria-label="แสดงหรือซ่อนจำนวนเงิน"><i class="fa-solid fa-eye"></i></button>
+        <button class="hb" id="bTheme" aria-label="เปลี่ยนธีมสี"><i class="fa-solid fa-palette"></i></button>
+        <button class="hb" data-logout aria-label="ออกจากระบบ"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </div>
+    </header>
+
+    <main>
+    <section id="pHome" class="pg stk">
+      <div class="hero" id="dCard">
+        <div class="top">
+          <div class="lf">
+            <h2>สลิปเงินเดือนล่าสุด</h2>
+            <p class="dt" id="sMon">-</p>
+            <p class="st">รายรับสุทธิ</p>
+            <span class="chp g" id="sE"></span><span class="chp rd" id="sD"></span>
+            <p class="nt"><span class="big" id="sNet">-</span></p>
           </div>
-          <div class="dn"><svg viewBox="0 0 42 42" aria-hidden="true">
-            <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#E8ECF6" stroke-width="6"/>
-            <circle id="dgN" cx="21" cy="21" r="15.9155" fill="none" stroke="#5B8DD9" stroke-width="6" stroke-dasharray="0 100"/>
-            <circle id="dgD" cx="21" cy="21" r="15.9155" fill="none" stroke="#FE696E" stroke-width="6" stroke-dasharray="0 100"/>
-          </svg><span id="dC"></span></div>
+          <div class="art" aria-hidden="true"><span class="b1"></span><span class="b2"><i class="fa-solid fa-wallet"></i></span><span class="b3"><i class="fa-solid fa-lock"></i></span></div>
         </div>
-        <button class="btn filled co" id="bFull" data-slip="" style="margin-top:16px"><span class="ms">receipt_long</span> ดูสลิปฉบับเต็ม</button>
+        <div class="sl" id="sl"><div class="sl-t" id="slT"><div class="sl-f" id="slF" aria-hidden="true"></div><div class="sl-l" aria-hidden="true">เลื่อนปุ่มเพื่อดูสลิปเต็ม <i class="fa-solid fa-angles-right"></i></div><button type="button" class="sl-k" id="slK" aria-label="เลื่อนปุ่มเพื่อดูสลิปฉบับเต็ม (เลื่อนไปทางขวา หรือกด Enter)"><i class="fa-solid fa-arrow-right"></i></button></div><p class="sl-h" id="slH" role="status" hidden>ลากปุ่มวงกลมไปทางขวาจนสุด เพื่อเปิดสลิป</p></div>
       </div>
-      <div class="empty" id="empty" hidden>ยังไม่มีสลิปเงินเดือนในระบบ<br>หากเกิดข้อผิดพลาด กรุณาติดต่อฝ่ายทรัพยากรบุคคล</div>
-      <div id="prevWrap"><h3 class="sec">รอบก่อนหน้า</h3><div class="list" id="homeList"></div></div>
+      <div class="card empty" id="empty" hidden>ยังไม่มีสลิปเงินเดือนในระบบ<br>หากเกิดข้อผิดพลาด กรุณาติดต่อฝ่ายทรัพยากรบุคคล</div>
+
+      <nav class="qa" aria-label="เมนูลัด">
+        <button class="tl2" id="tSlip" data-slip=""><span class="ti c-in"><i class="fa-solid fa-file-invoice-dollar"></i></span><span class="tx">สลิปล่าสุด</span></button>
+        <button class="tl2" data-pg="pSlips"><span class="ti c-em"><i class="fa-solid fa-calendar-days"></i></span><span class="tx">สลิปทั้งหมด</span></button>
+        <button class="tl2" data-pg="pAcc"><span class="ti c-sk"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="tx">กิจกรรม</span></button>
+        <button class="tl2" id="tPwd"><span class="ti c-vi"><i class="fa-solid fa-key"></i></span><span class="tx">เปลี่ยนรหัส</span></button>
+        <button class="tl2" id="tMask"><span class="ti c-te"><i class="fa-solid fa-eye-slash" id="tMaskI"></i></span><span class="tx" id="tMaskT">แสดงยอด</span></button>
+        <button class="tl2" data-pg="pAcc"><span class="ti c-sl"><i class="fa-solid fa-face-smile"></i></span><span class="tx">โปรไฟล์</span></button>
+        <button class="tl2" data-logout><span class="ti c-pk"><i class="fa-solid fa-right-from-bracket"></i></span><span class="tx">ออกจากระบบ</span></button>
+      </nav>
+
+      <button class="nx" id="nx"><span class="d"><small id="nxA">-</small><b id="nxY">-</b></span><span class="m"><small id="nxL">รอบก่อนหน้า</small><b id="nxT">-</b></span><span class="a" id="nxG">ดูสลิป <i class="fa-solid fa-chevron-right"></i></span></button>
+      <p class="upd" id="hUpd"></p>
     </section>
-    <section id="pSlips" hidden><div class="list" id="slipList"></div></section>
-    <section id="pAcc" hidden>
-      <div class="cd" style="display:flex;padding:14px 0">
-        <div class="sx"><b id="aN1">0</b><small>สลิปทั้งหมด</small></div>
-        <div class="sx"><b id="pDept">-</b><small>แผนก</small></div>
-        <div class="sx"><b id="pId">-</b><small>รหัสพนักงาน</small></div>
-      </div>
-      <h3 class="sec">ความปลอดภัย</h3>
-      <button class="item" id="bPwdOpen"><span class="ic ms">key</span><span class="tx"><b>เปลี่ยนรหัสผ่าน</b><small>แนะนำให้เปลี่ยนเป็นระยะ</small></span><span class="ms" style="color:var(--pw)">chevron_right</span></button>
-      <h3 class="sec">กิจกรรมล่าสุดของบัญชี</h3>
-      <div class="list" id="actList"></div>
-      <p class="sub">เพื่อความปลอดภัย ระบบจะออกจากระบบอัตโนมัติเมื่อไม่มีการใช้งาน 10 นาที</p>
-      <button class="btn outl danger" data-logout style="margin-top:20px"><span class="ms">logout</span> ออกจากระบบ</button>
+
+    <section id="pSlips" class="pg" hidden>
+      <div class="sub"><button class="hb" data-pg="pHome" aria-label="กลับหน้าหลัก"><i class="fa-solid fa-arrow-left"></i></button><h2>สลิปเงินเดือนของฉัน</h2></div>
+      <div class="chips" id="years"></div><div class="list" id="slipList"></div>
     </section>
-  </main>
-  <nav id="nav">
-    <button data-pg="pHome" class="act"><span class="ms">home</span>หน้าหลัก</button>
-    <button data-pg="pSlips"><span class="ms">receipt_long</span>สลิปเงินเดือน</button>
-    <button data-pg="pAcc"><span class="ms">account_circle</span>บัญชี</button>
-  </nav>
+
+    <section id="pAcc" class="pg stk" hidden>
+      <div class="sub"><button class="hb" data-pg="pHome" aria-label="กลับหน้าหลัก"><i class="fa-solid fa-arrow-left"></i></button><h2>โปรไฟล์และกิจกรรม</h2></div>
+      <div class="card prof"><div class="ava" id="pAva" aria-hidden="true"></div><b class="pn" id="pName"></b>
+        <div class="tri"><div><b id="aN1">0</b><small>สลิปทั้งหมด</small></div><div><b id="pDept">-</b><small>แผนก</small></div><div><b id="pId">-</b><small>รหัสพนักงาน</small></div></div></div>
+      <div class="card"><h3 class="ch"><i class="fa-solid fa-lock"></i> ความปลอดภัย</h3>
+        <button class="item" id="bPwdOpen"><span class="ic"><i class="fa-solid fa-key"></i></span><span class="tx"><b>เปลี่ยนรหัสผ่าน</b><small>แนะนำให้เปลี่ยนเป็นระยะ</small></span><i class="go fa-solid fa-chevron-right"></i></button>
+        <p class="note">ระบบออกจากระบบอัตโนมัติเมื่อไม่มีการใช้งาน 10 นาที</p></div>
+      <div class="card"><h3 class="ch"><i class="fa-solid fa-clock-rotate-left"></i> กิจกรรมล่าสุดของบัญชี</h3><div class="list" id="actList"></div></div>
+      <button class="btn dgo" data-logout><i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ</button>
+    </section>
+    <div class="ft">&copy; Raksakon Payroll · ข้อมูลเป็นความลับ ห้ามเผยแพร่</div>
+    </main>
+  </div>
 </div>
 
 <!-- ===== ผู้ดูแลระบบ ===== -->
 <div id="adm" hidden>
-  <div class="hdr">
-    <div class="hb"><div class="ava"><span class="ms" style="font-size:20px">admin_panel_settings</span></div><div class="ttl">Admin Console</div>
-      <button class="ib" data-logout aria-label="ออกจากระบบ"><span class="ms">logout</span></button></div>
-    <div class="hello">ฝ่ายทรัพยากรบุคคล</div>
-  </div>
-  <main class="sheet">
-    <div class="tabs"><button class="act" data-tab="tUp">นำเข้าข้อมูล</button><button data-tab="tHist">ประวัติ/ลบ</button><button data-tab="tPw">รีเซ็ตรหัส</button></div>
-    <section id="tUp">
-      <div class="cd">
-        <div class="tf2"><div class="tf"><select id="aMo"></select><label>เดือน</label><span class="ms">calendar_month</span></div><div class="tf"><select id="aY"></select><label>ปี (พ.ศ.)</label><span class="ms">event</span></div></div>
-        <label class="drop"><span class="ms">description</span><span id="fname"></span><input type="file" id="file" accept=".xlsx,.xls,.csv" hidden></label>
-        <div class="hint">ระบบอ่านจาก<b>ชื่อหัวคอลัมน์</b> (ไม่ขึ้นกับลำดับ): รหัสพนักงาน, ชื่อพนักงาน, DP, CD, รายละเอียด, จำนวน, รายได้, รายการหัก</div>
+  <div class="topline"></div>
+  <div class="col w">
+    <header class="hd2">
+      <div class="ava" aria-hidden="true"><i class="fa-solid fa-user-shield" style="font-size:19px"></i></div>
+      <div class="who"><b class="nm">ผู้ดูแลระบบ</b><span class="rl">ADMIN · สลิปเงินเดือน</span></div>
+      <div class="hacts"><button class="hb" id="bTheme2" aria-label="เปลี่ยนธีมสี"><i class="fa-solid fa-palette"></i></button><button class="hb" data-logout aria-label="ออกจากระบบ"><i class="fa-solid fa-right-from-bracket"></i></button></div>
+    </header>
+    <nav class="seg" id="anav" aria-label="เมนูผู้ดูแล">
+      <button class="act" data-tab="tUp"><i class="fa-solid fa-cloud-arrow-up"></i><span>นำเข้า</span></button>
+      <button data-tab="tHist"><i class="fa-solid fa-clock-rotate-left"></i><span>ประวัติ/ลบ</span></button>
+      <button data-tab="tPw"><i class="fa-solid fa-key"></i><span>รีเซ็ตรหัส</span></button>
+    </nav>
+    <main>
+    <section id="tUp" class="pg">
+      <div class="card"><h3 class="ch"><i class="fa-solid fa-file-excel"></i> นำเข้าข้อมูลเงินเดือน</h3>
+        <div class="two">
+          <div class="fld"><label for="aMo">เดือน</label><div class="iw"><select id="aMo"></select></div></div>
+          <div class="fld"><label for="aY">ปี (พ.ศ.)</label><div class="iw"><select id="aY"></select></div></div>
+        </div>
+        <label class="drop" style="margin-top:14px"><i class="fa-solid fa-file-arrow-up"></i><span id="fname"></span><input type="file" id="file" accept=".xlsx,.xls,.csv" hidden></label>
+<div class="hint">ระบบอ่านจาก<b>ชื่อหัวคอลัมน์</b> (ไม่ขึ้นกับลำดับ): รหัสพนักงาน, ชื่อพนักงาน, DP, CD, รายละเอียด, จำนวน, รายได้, รายการหัก</div>
       </div>
       <div class="prev" id="prev" hidden></div>
-      <button class="btn filled co" id="bUp"><span class="ms">cloud_upload</span> ยืนยันนำเข้าข้อมูล</button>
+      <button class="btn pri" id="bUp"><i class="fa-solid fa-cloud-arrow-up"></i> ยืนยันนำเข้าข้อมูล</button>
     </section>
-    <section id="tHist" hidden><div class="list" id="histList"></div></section>
-    <section id="tPw" class="panel" hidden><p class="sub" style="margin:0 0 16px">ใช้กรณีพนักงานไม่มีอีเมลลงทะเบียน ระบบจะสร้างรหัสผ่านชั่วคราวให้</p><div class="tf"><input id="aEmp" placeholder=" " autocomplete="off"><label for="aEmp">รหัสพนักงาน</label><span class="ms">badge</span></div><button class="btn filled co" id="bAReset"><span class="ms">lock_reset</span> รีเซ็ตรหัสผ่าน</button></section>
+    <section id="tHist" class="pg" hidden><div class="card"><h3 class="ch"><i class="fa-solid fa-clock-rotate-left"></i> ประวัติการนำเข้า</h3><div class="list" id="histList"></div></div></section>
+    <section id="tPw" class="pg" hidden><div class="card"><h3 class="ch"><i class="fa-solid fa-key"></i> รีเซ็ตรหัสผ่านพนักงาน</h3>
+      <p class="note" style="margin:0 0 16px">ใช้กรณีพนักงานไม่มีอีเมลลงทะเบียน ระบบจะสร้างรหัสผ่านชั่วคราวให้</p>
+      <div class="fld" style="margin-bottom:14px"><label for="aEmp">รหัสพนักงาน</label><div class="iw"><input id="aEmp" placeholder="กรอกรหัสพนักงาน" autocomplete="off"></div></div>
+      <button class="btn pri" id="bAReset"><i class="fa-solid fa-unlock-keyhole"></i> รีเซ็ตรหัสผ่าน</button></div></section>
   </main>
-</div>
-
-<dialog id="dForgot">
-  <div class="ico"><span class="ms">lock_reset</span></div><h3>ตั้งรหัสผ่านใหม่</h3>
-  <p id="fMsg"></p>
-  <div class="tf"><input id="fId" placeholder=" " autocomplete="off"><label for="fId">รหัสพนักงาน</label><span class="ms">badge</span></div>
-  <div id="fStep2" hidden>
-    <div class="tf"><input id="fOtp" inputmode="numeric" maxlength="6" placeholder=" " autocomplete="off"><label for="fOtp">รหัสยืนยัน 6 หลัก</label><span class="ms">pin</span></div>
-    <div class="tf"><input id="fNew" type="password" placeholder=" "><label for="fNew">รหัสผ่านใหม่ (อย่างน้อย 4 ตัว)</label><span class="ms">lock</span></div>
-    <div class="tf"><input id="fCon" type="password" placeholder=" "><label for="fCon">ยืนยันรหัสผ่านใหม่</label><span class="ms">check_circle</span></div>
   </div>
-  <div id="fErr" class="err" hidden></div>
-  <div class="dash"></div>
-  <div class="row2"><button class="btn filled" data-close>ยกเลิก</button><button class="btn filled co" id="bFSend">ส่งรหัสยืนยัน</button><button class="btn filled co" id="bFSave" hidden>บันทึก</button></div>
-</dialog>
-
-<dialog id="dDel">
-  <div class="ico e"><span class="ms">delete</span></div><h3>ลบข้อมูลรายเดือน</h3>
-  <p id="dDelM"></p>
-  <div class="dash"></div>
-  <div class="row2"><button class="btn filled" data-close>ยกเลิก</button><button class="btn filled co" id="bDel">ลบข้อมูล</button></div>
-</dialog>
-
-<div class="snack" id="snack" role="status" hidden></div>
-
+</div>
 <!-- ===== สลิป A4 ===== -->
 <div id="report" hidden>
-  <div class="bar">
-    <button class="btn outl" id="bBack"><span class="ms">arrow_back</span> กลับ</button>
+  <div class="rb">
+    <button class="btn sc" id="bBack"><i class="fa-solid fa-arrow-left"></i> กลับ</button>
     <div>
-      <button class="btn tonal" onclick="window.print()"><span class="ms">print</span> พิมพ์</button>
-      <button class="btn filled" id="bPdf"><span class="ms">picture_as_pdf</span> บันทึก PDF</button>
+      <button class="btn sc" onclick="window.print()"><i class="fa-solid fa-print"></i> พิมพ์</button>
+      <button class="btn pri" id="bPdf"><i class="fa-solid fa-file-pdf"></i> บันทึก PDF</button>
     </div>
   </div>
   <div id="slip">
@@ -340,40 +388,63 @@ table{font-size:12px}th{padding:6px 4px}td{padding:6px 5px;word-break:break-word
 
 <!-- ===== Dialogs ===== -->
 <dialog id="dPrivacy">
-  <div class="ico e"><span class="ms">lock</span></div><h3>เอกสารลับ</h3>
-  <p><b style="color:#D43F46">ข้อมูลรายได้และผลตอบแทนเป็นความลับส่วนบุคคลและขององค์กร</b><br>ห้ามคัดลอก เผยแพร่ หรือส่งต่อให้บุคคลอื่น การฝ่าฝืนมีผลทางวินัย</p>
-  <button class="btn filled co" data-close>รับทราบและเข้าสู่ระบบ</button>
+  <div class="di e"><i class="fa-solid fa-lock"></i></div><h3>เอกสารลับ</h3>
+  <p><b style="color:#b91c1c">ข้อมูลรายได้และผลตอบแทนเป็นความลับส่วนบุคคลและขององค์กร</b><br>ห้ามคัดลอก เผยแพร่ หรือส่งต่อให้บุคคลอื่น การฝ่าฝืนมีผลทางวินัย</p>
+  <button class="btn pri" data-close>รับทราบและเข้าสู่ระบบ</button>
 </dialog>
 
 <dialog id="dAlert">
-  <div class="ico"><span class="ms">info</span></div><h3 id="aT"></h3><p id="aM"></p>
-  <button class="btn filled" data-close>ตกลง</button>
+  <div class="di"><i class="fa-solid fa-circle-info"></i></div><h3 id="aT"></h3><p id="aM"></p>
+  <button class="btn pri" data-close>ตกลง</button>
 </dialog>
 
 <dialog id="dPwd">
-  <div class="ico"><span class="ms">key</span></div><h3>เปลี่ยนรหัสผ่าน</h3>
-  <div class="tf" style="margin-top:20px"><input id="pOld" type="password" placeholder=" "><label for="pOld">รหัสผ่านปัจจุบัน</label><span class="ms">lock_open</span></div>
-  <div class="tf"><input id="pNew" type="password" placeholder=" "><label for="pNew">รหัสผ่านใหม่ (อย่างน้อย 4 ตัว)</label><span class="ms">lock</span></div>
-  <div class="tf"><input id="pCon" type="password" placeholder=" "><label for="pCon">ยืนยันรหัสผ่านใหม่</label><span class="ms">check_circle</span></div>
-  <div id="pErr" class="err" hidden></div>
+  <div class="di"><i class="fa-solid fa-key"></i></div><h3>เปลี่ยนรหัสผ่าน</h3>
+  <div class="fld" style="margin-top:20px"><label for="pOld">รหัสผ่านปัจจุบัน</label><div class="iw"><input id="pOld" type="password"><i class="lf fa-solid fa-lock-open"></i></div></div>
+  <div class="fld"><label for="pNew">รหัสผ่านใหม่ (อย่างน้อย 4 ตัว)</label><div class="iw"><input id="pNew" type="password"><i class="lf fa-solid fa-lock"></i></div></div>
+  <div class="fld"><label for="pCon">ยืนยันรหัสผ่านใหม่</label><div class="iw"><input id="pCon" type="password"><i class="lf fa-solid fa-circle-check"></i></div></div>
+  <div id="pErr" class="al e" hidden></div>
   <div class="dash"></div>
-  <div class="row2"><button class="btn filled" data-close>ยกเลิก</button><button class="btn filled co" id="bPwdSave">บันทึก</button></div>
+  <div class="rw"><button class="btn sc" data-close>ยกเลิก</button><button class="btn pri" id="bPwdSave">บันทึก</button></div>
 </dialog>
 
 <dialog id="dAdmin">
-  <div class="ico a"><span class="ms">admin_panel_settings</span></div><h3 style="color:var(--s)">ผู้ดูแลระบบ</h3>
+  <div class="di"><i class="fa-solid fa-user-shield"></i></div><h3>ผู้ดูแลระบบ</h3>
   <p>เฉพาะเจ้าหน้าที่ฝ่ายทรัพยากรบุคคล</p>
-  <div class="tf"><input id="aPwd" type="password" placeholder=" "><label for="aPwd">รหัสผ่าน Admin</label><span class="ms">lock</span><button type="button" class="eye ms" data-eye="aPwd" aria-label="แสดงรหัสผ่าน">visibility</button></div>
-  <div id="aErr" class="err" hidden></div>
-  <div class="row2"><button class="btn filled" data-close>ยกเลิก</button><button class="btn filled co" id="bAdmin">ยืนยัน</button></div>
+  <div class="fld"><label for="aPwd">รหัสผ่าน Admin</label><div class="iw p"><input id="aPwd" type="password" autocomplete="off"><i class="lf fa-solid fa-lock"></i><button type="button" class="eye" data-eye="aPwd" aria-label="แสดงรหัสผ่าน"><i class="fa-regular fa-eye"></i></button></div></div>
+  <div id="aErr" class="al e" hidden></div>
+  <div class="rw"><button class="btn sc" data-close>ยกเลิก</button><button class="btn pri" id="bAdmin">ยืนยัน</button></div>
 </dialog>
+
+<dialog id="dForgot">
+  <div class="di"><i class="fa-solid fa-unlock-keyhole"></i></div><h3>ตั้งรหัสผ่านใหม่</h3>
+  <p id="fMsg"></p>
+  <div class="fld"><label for="fId">รหัสพนักงาน</label><div class="iw"><input id="fId" autocomplete="off"><i class="lf fa-solid fa-id-badge"></i></div></div>
+  <div id="fStep2" hidden>
+    <div class="fld"><label for="fOtp">รหัสยืนยัน 6 หลัก</label><div class="iw"><input id="fOtp" inputmode="numeric" maxlength="6" autocomplete="off"><i class="lf fa-solid fa-hashtag"></i></div></div>
+    <div class="fld"><label for="fNew">รหัสผ่านใหม่ (อย่างน้อย 4 ตัว)</label><div class="iw"><input id="fNew" type="password"><i class="lf fa-solid fa-lock"></i></div></div>
+    <div class="fld"><label for="fCon">ยืนยันรหัสผ่านใหม่</label><div class="iw"><input id="fCon" type="password"><i class="lf fa-solid fa-circle-check"></i></div></div>
+  </div>
+  <div id="fErr" class="al e" hidden></div>
+  <div class="dash"></div>
+  <div class="rw"><button class="btn sc" data-close>ยกเลิก</button><button class="btn pri" id="bFSend">ส่งรหัสยืนยัน</button><button class="btn pri" id="bFSave" hidden>บันทึก</button></div>
+</dialog>
+
+<dialog id="dDel">
+  <div class="di e"><i class="fa-solid fa-trash-can"></i></div><h3>ลบข้อมูลรายเดือน</h3>
+  <p id="dDelM"></p>
+  <div class="dash"></div>
+  <div class="rw"><button class="btn sc" data-close>ยกเลิก</button><button class="btn dg" id="bDel">ลบข้อมูล</button></div>
+</dialog>
+
+<div class="snack" id="snack" role="status" hidden></div>
 
 <script>
 const $ = id => document.getElementById(id);
 const T = 'ม.ค.,ก.พ.,มี.ค.,เม.ย.,พ.ค.,มิ.ย.,ก.ค.,ส.ค.,ก.ย.,ต.ค.,พ.ย.,ธ.ค.'.split(',');
 const DEF = 'เลือกไฟล์ Excel (.xlsx, .xls, .csv)';
 // โหมดคู่: อยู่ใน Apps Script ใช้ google.script.run / โฮสต์ที่อื่น (GitHub Pages) เรียก Web app ผ่าน fetch
-const API_URL = 'https://script.google.com/macros/s/AKfycbwFyXat0o1qM1QtqwB31VWK4cv0_qjj6qHRx-JoXoiJmLQQpG9gjtQ8gdtvhvXR1cVksQ/exec'; // GitHub Actions แทนที่ค่านี้ตอน build จาก Repository variable ชื่อ API_URL
+const API_URL = 'https://script.google.com/macros/s/AKfycbwFyXat0o1qM1QtqwB31VWK4cv0_qjj6qHRx-JoXoiJmLQQpG9gjtQ8gdtvhvXR1cVksQ/exec';
 const inGAS = typeof google !== 'undefined' && google.script && google.script.run;
 async function api(fn, args) {
   if (!/^https:/.test(API_URL)) throw new Error('ยังไม่ได้ตั้งค่า API_URL ของเว็บแอป');
@@ -403,9 +474,8 @@ const yearOf = s => s.m.split(/[ -]/).pop();
 /* ---- UI helpers ---- */
 function show(v) { ['app', 'shell', 'adm', 'report'].forEach(i => $(i).hidden = i !== v); scrollTo(0, 0); }
 function go(p) {
-  ['pHome', 'pSlips', 'pAcc'].forEach(i => { $(i).hidden = i !== p; $('hx-' + i).hidden = i !== p; });
-  $('ttl').textContent = {pHome: 'หน้าหลัก', pSlips: 'สลิปเงินเดือน', pAcc: 'บัญชี'}[p];
-  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('act', b.dataset.pg === p));
+  ['pHome', 'pSlips', 'pAcc'].forEach(i => { $(i).hidden = i !== p; });
+  $('hd2').hidden = p !== 'pHome';
   from = p; show('shell'); if (p === 'pAcc') loadActivity();
 }
 let tt; function toast(m) { const e = $('snack'); e.textContent = m; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 3000); }
@@ -421,7 +491,7 @@ function on(id, fn) {
   b.onclick = async () => {
     if (b.disabled) return;
     const h = b.innerHTML;
-    b.disabled = true; b.innerHTML = '<span class="ms spin">progress_activity</span>';
+    b.disabled = true; b.innerHTML = '<i class="fa-solid fa-circle-notch spin"></i>';
     try { await fn(); } catch (e) { fail(e); } finally { b.disabled = false; b.innerHTML = h; }
   };
 }
@@ -430,7 +500,7 @@ function on(id, fn) {
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => {
   const i = $(b.dataset.eye), s = i.type === 'password';
-  i.type = s ? 'text' : 'password'; b.textContent = s ? 'visibility_off' : 'visibility';
+  i.type = s ? 'text' : 'password'; b.innerHTML = '<i class="fa-regular fa-eye' + (s ? '-slash' : '') + '"></i>';
 });
 $('dPrivacy').addEventListener('cancel', e => e.preventDefault());
 $('dPrivacy').addEventListener('close', () => $('empId').focus());
@@ -459,7 +529,9 @@ on('bLogin', async () => {
   $('empPwd').value = '';
   $('ava').textContent = r.name.replace(/^(นาย|นางสาว|นาง|น\.ส\.)\s*/, '').charAt(0);
   $('pName').textContent = r.name; $('pId').textContent = id; $('pDept').textContent = r.dept ? 'DP ' + r.dept : '-';
-  $('hi').textContent = (new Date().getHours() < 12 ? 'สวัสดีตอนเช้า' : new Date().getHours() < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น') + ', ' + r.name;
+  const hr = new Date().getHours(); $('hGr').textContent = hr < 12 ? 'สวัสดีตอนเช้า' : hr < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น';
+  $('hi').textContent = r.name; $('hSub').textContent = 'พนักงาน · รหัส ' + id + (r.dept ? ' · DP ' + r.dept : '');
+  $('pAva').textContent = $('ava').textContent;
   render(); go('pHome');
   if (r.last !== 'นี่คือการเข้าใช้งานครั้งแรก') toast('เข้าใช้งานล่าสุด: ' + r.last);
 });
@@ -468,34 +540,38 @@ function logout(silent) {
   if (token && !silent) run('logout', token).catch(() => {});
   token = ''; slips = []; masked = true; stat = null; pending = null;
   $('empPwd').value = ''; $('file').value = ''; $('fname').textContent = DEF; $('prev').hidden = true;
-  $('bMask').querySelector('.ms').textContent = 'visibility';
+  $('bMask').innerHTML = '<i class="fa-solid fa-eye"></i>';
   if (!$('remember').checked) $('empId').value = '';
   show('app');
 }
 document.querySelectorAll('[data-logout]').forEach(b => b.onclick = () => logout());
 
 /* ---- หน้าพนักงาน ---- */
-const item = s => `<button class="item" data-slip="${esc(s.m)}"><span class="ic ms">receipt_long</span><span class="tx"><b>${esc(mLabel(s.m))}</b><small>รายรับ ${money(s.earn)}</small></span><span class="v">${money(s.net)}<small>หัก ${money(s.ded)}</small></span></button>`;
+const item = s => `<button class="item" data-slip="${esc(s.m)}"><span class="ic"><i class="fa-solid fa-file-invoice-dollar"></i></span><span class="tx"><b>${esc(mLabel(s.m))}</b><small>รายรับ ${money(s.earn)}</small></span><span class="v">${money(s.net)}<small>หัก ${money(s.ded)}</small></span><i class="go fa-solid fa-chevron-right"></i></button>`;
 
 function render() {
   const s = slips[0], has = !!s, e = has ? s.earn : 0, d = has ? s.ded : 0, n = e - d;
   $('sNet').textContent = has ? money(n) : '-';
-  $('sMon').textContent = has ? mLabel(s.m) : '-';
+  $('sMon').textContent = has ? 'งวด ' + mLabel(s.m) : '-';
+  $('sE').textContent = 'รับ ' + money(e); $('sD').textContent = 'หัก ' + money(d);
   $('aN1').textContent = slips.length;
   $('dCard').hidden = !has; $('empty').hidden = has;
-  if (has) {
-    const p = e > 0 ? Math.max(0, Math.min(100, n / e * 100)) : 0;
-    $('dgN').setAttribute('stroke-dasharray', p + ' ' + (100 - p));
-    $('dgD').setAttribute('stroke-dasharray', (100 - p) + ' ' + p);
-    $('dgD').setAttribute('stroke-dashoffset', -p);
-    $('dMon').textContent = mLabel(s.m); $('lgN').textContent = money(n); $('lgD').textContent = money(d);
-    $('dC').innerHTML = '<small>รายรับรวม</small>' + money(e);
-    $('bFull').dataset.slip = s.m;
-  }
-  $('prevWrap').hidden = slips.length < 2;
-  $('homeList').innerHTML = slips.slice(1, 4).map(item).join('');
+  $('tSlip').dataset.slip = has ? s.m : ''; $('tSlip').disabled = !has;
+  $('slK').dataset.m = has ? s.m : '';
+  const p = slips[1];
+  $('nx').disabled = !p; $('nx').dataset.slip = p ? p.m : '';
+  $('nxA').textContent = p ? (FM[p.m.split('-')[0] - 1] || '').slice(0, 4) : '-';
+  $('nxY').textContent = p ? p.m.split('-')[1].slice(-2) : '-';
+  $('nxL').textContent = p ? 'รอบก่อนหน้า · ' + mLabel(p.m) : 'รอบก่อนหน้า';
+  $('nxT').textContent = p ? 'สุทธิ ' + money(p.net) : 'ยังไม่มีสลิปรอบก่อนหน้า';
+  $('nxG').hidden = !p;
+  const ic = masked ? 'fa-eye' : 'fa-eye-slash';
+  $('bMask').innerHTML = '<i class="fa-solid ' + ic + '"></i>';
+  $('tMaskI').className = 'fa-solid ' + (masked ? 'fa-eye' : 'fa-eye-slash');
+  $('tMaskT').textContent = masked ? 'แสดงยอด' : 'ซ่อนยอด';
+  $('hUpd').textContent = 'ข้อมูลอัปเดตล่าสุด ' + new Date().toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit'}) + ' น.';
   const ys = [...new Set(slips.map(yearOf))];
-  $('years').innerHTML = ['', ...ys].map(y => `<button class="tb${y === yr ? ' act' : ''}" data-yr="${y}">${y ? 'ปี ' + y : 'ทั้งหมด'}</button>`).join('');
+  $('years').innerHTML = ['', ...ys].map(y => `<button class="cp${y === yr ? ' act' : ''}" data-yr="${y}">${y ? 'ปี ' + y : 'ทั้งหมด'}</button>`).join('');
   const l = slips.filter(x => !yr || yearOf(x) === yr);
   $('slipList').innerHTML = l.length ? l.map(item).join('') : '<div class="empty">ไม่พบสลิปเงินเดือน</div>';
 }
@@ -503,12 +579,12 @@ function render() {
 async function loadActivity() {
   try {
     const a = await run('getActivity', token);
-    $('actList').innerHTML = a.map(x => `<div class="item st"><span class="ic ms">history</span><span class="tx"><b>${esc(x.a)}</b><small>${esc(x.t)}</small></span></div>`).join('') || '<div class="empty">ยังไม่มีประวัติ</div>';
+    $('actList').innerHTML = a.map(x => `<div class="item nc"><span class="ic"><i class="fa-solid fa-clock-rotate-left"></i></span><span class="tx"><b>${esc(x.a)}</b><small>${esc(x.t)}</small></span></div>`).join('') || '<div class="empty">ยังไม่มีประวัติ</div>';
   } catch (e) { fail(e); }
 }
 
-$('bMask').onclick = () => { masked = !masked; $('bMask').querySelector('.ms').textContent = masked ? 'visibility' : 'visibility_off'; render(); };
-document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.pg));
+$('bMask').onclick = () => { masked = !masked; $('bMask').innerHTML = '<i class="fa-solid fa-eye' + (masked ? '' : '-slash') + '"></i>'; render(); };
+document.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => go(b.dataset.pg));
 document.addEventListener('click', e => {
   const s = e.target.closest('[data-slip]'), y = e.target.closest('[data-yr]');
   if (s) openSlip(s.dataset.slip);
@@ -551,7 +627,7 @@ document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dat
 async function loadHist() {
   try { hist = await run('getUploads', token); } catch (e) { return fail(e); }
   $('histList').innerHTML = hist.length
-    ? hist.map(h => `<div class="item st"><span class="ic ms">event_available</span><span class="tx"><b>${esc(mLabel(h.m))}</b><small>${h.emp} คน · ${h.rows} รายการ · อัปโหลดล่าสุด ${esc(h.at)}</small></span><span class="v">฿ ${fmt(h.net)}</span><button class="ib" data-del="${esc(h.m)}" aria-label="ลบข้อมูลรอบนี้"><span class="ms">delete</span></button></div>`).join('')
+    ? hist.map(h => `<div class="item nc"><span class="ic"><i class="fa-solid fa-calendar-check"></i></span><span class="tx"><b>${esc(mLabel(h.m))}</b><small>${h.emp} คน · ${h.rows} รายการ · อัปโหลดล่าสุด ${esc(h.at)}</small></span><span class="v">฿ ${fmt(h.net)}</span><button class="del" data-del="${esc(h.m)}" aria-label="ลบข้อมูลรอบนี้"><i class="fa-solid fa-trash"></i></button></div>`).join('')
     : '<div class="empty">ยังไม่มีข้อมูลที่นำเข้า</div>';
 }
 
@@ -718,7 +794,40 @@ on('bPdf', async () => {
 const saved = store.get('empId');
 if (saved) { $('empId').value = saved; $('remember').checked = true; }
 $('dPrivacy').showModal();
-</script>
 
+/* ---- ธีมสี (ชมพู / กรมท่า) ---- */
+const THEMES = ['navy', 'pink'];
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === 'navy' ? '#2A3C76' : '#DB2777';
+  try { localStorage.setItem('theme', t); } catch (e) {}
+}
+function toggleTheme() { setTheme(THEMES[(THEMES.indexOf(document.documentElement.dataset.theme) + 1) % THEMES.length]); toast('เปลี่ยนธีมสีแล้ว'); }
+['bTheme', 'bTheme2'].forEach(i => $(i).onclick = toggleTheme);
+
+/* ---- ปุ่มเลื่อนเพื่อเปิดสลิป ---- */
+(() => {
+  const box = $('sl'), track = $('slT'), fill = $('slF'), knob = $('slK'), hint = $('slH'), KN = 56, PAD = 4;
+  let x = 0, drag = null, ht;
+  const maxX = () => Math.max(1, track.offsetWidth - KN - PAD * 2);
+  const setX = v => { x = v; knob.style.left = (PAD + v) + 'px'; fill.style.width = (v + KN + PAD * 2) + 'px'; track.querySelector('.sl-l').style.opacity = Math.max(0, 1 - v / maxX() * 1.6); };
+  const reset = () => { box.classList.remove('on'); setX(0); };
+  const done = () => { const m = knob.dataset.m; if (m) openSlip(m); setTimeout(reset, 600); };
+  knob.addEventListener('pointerdown', e => { drag = {x0: e.clientX, moved: false}; box.classList.add('on'); hint.hidden = true; try { knob.setPointerCapture(e.pointerId); } catch (er) {} });
+  knob.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x0; if (Math.abs(dx) > 4) drag.moved = true; setX(Math.max(0, Math.min(maxX(), dx))); });
+  const up = () => {
+    if (!drag) return; const d = drag; drag = null; box.classList.remove('on');
+    if (x >= maxX() * .85) { setX(maxX()); done(); }
+    else { setX(0); if (!d.moved) { hint.hidden = false; clearTimeout(ht); ht = setTimeout(() => hint.hidden = true, 2800); } }
+  };
+  knob.addEventListener('pointerup', up); knob.addEventListener('pointercancel', up);
+  knob.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); done(); } });
+})();
+
+/* ---- เมนูลัด ---- */
+$('tMask').onclick = () => $('bMask').click();
+$('tPwd').onclick = () => $('bPwdOpen').click();
+
+</script>
 </body>
 </html>
