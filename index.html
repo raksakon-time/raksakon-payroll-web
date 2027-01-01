@@ -35,6 +35,7 @@ h1,h2,h3,h4,.fh,dialog h3,.btn,.rt-kan b{font-family:Kanit,sans-serif;letter-spa
 .card{background:#fff;border:1px solid var(--s200);border-radius:24px;box-shadow:0 2px 10px rgba(15,23,42,.05);padding:18px}
 .ch{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:17px;font-weight:500;color:var(--s800)}.ch i{color:var(--pri)}
 .note{margin:12px 2px 0;font-size:13px;color:var(--s500)}
+.tbox{margin:14px 0 2px;padding:16px 8px;border-radius:16px;background:var(--p50);border:2px dashed rgb(var(--primary)/.35);text-align:center;font-size:32px;font-weight:500;letter-spacing:5px;color:var(--pri);user-select:all;word-break:break-all}
 
 /* ล็อกอิน */
 .lg{position:relative;min-height:100vh;background:#fff;overflow:hidden;display:flex;justify-content:center}
@@ -58,8 +59,10 @@ h1,h2,h3,h4,.fh,dialog h3,.btn,.rt-kan b{font-family:Kanit,sans-serif;letter-spa
 .kb{flex:0 1 54px;min-width:0;height:62px;border:1.5px solid var(--s200);border-radius:18px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:400;color:var(--s800);transition:.2s;overflow:hidden}
 .kb.on{border-color:var(--pri);box-shadow:0 0 0 4px rgb(var(--primary)/.1)}
 .kb.w{flex:1;gap:8px;max-width:none;padding:0 14px;flex-wrap:wrap;overflow-wrap:anywhere}
-.kb .dt{width:12px;height:12px;border-radius:50%;background:var(--s800);flex:none}
-.kb .ph{font-size:14px;font-weight:300;color:var(--s400)}
+.kb.w{gap:14px}
+.kb .dt{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--s300);background:transparent;flex:none;transition:.15s}
+.kb .dt.f{background:var(--pri);border-color:var(--pri);transform:scale(1.08)}
+.kb .ch{font-size:22px;line-height:1;min-width:14px;text-align:center}
 .kp-rm{justify-content:center;margin:10px 0 6px;min-height:40px;font-size:13px;color:var(--s500)}
 .kp-ch{display:flex;justify-content:center;margin-bottom:10px}
 .kp-chip{height:32px;padding:0 14px;border:0;border-radius:999px;background:var(--s100);color:var(--s600);font-size:13px;cursor:pointer}
@@ -165,6 +168,10 @@ button.item:hover{background:var(--s50)}
 .item .v{text-align:right;white-space:nowrap;font-weight:500;font-size:15px;font-variant-numeric:tabular-nums;color:var(--s800)}.item .v small{display:block;font-weight:500;color:var(--r600);font-size:12px}
 @media(max-width:640px){.item.nc .v{display:none}}
 .item .go{color:var(--s300);font-size:12px}
+.nb{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--r600);color:#fff;font-size:11px;font-weight:500;line-height:18px;text-align:center}
+.rq{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rq .tx{flex:1 1 150px}
+.rq .sb{flex:none;height:38px;width:auto;padding:0 14px;font-size:13px;border-radius:12px}
+.item.dn{background:var(--s50);opacity:.85}.item.dn .ic{background:var(--s100);color:var(--s500)}
 .del{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:var(--r50);color:var(--r500);cursor:pointer}.del:hover{background:var(--r100)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px}
 .cp{flex:none;padding:8px 18px;border:1px solid var(--s200);border-radius:999px;background:#fff;color:var(--s600);font-size:14px;font-weight:500;cursor:pointer;transition:.2s}
@@ -303,8 +310,8 @@ table{font-size:12px}th{padding:6px 4px}td{padding:6px 5px;word-break:break-word
         <div id="kS1">
           <p class="kp-t">กดรหัสพนักงาน</p>
           <div class="kp-bx" id="kIdBx" role="status" aria-live="polite"></div>
-          <div class="iw" id="kIdKb" hidden><input id="empId" placeholder="รหัสพนักงาน (มีตัวอักษรได้)" autocomplete="off" autocapitalize="characters"></div>
-          <label class="chk kp-rm"><input type="checkbox" id="remember"> จดจำรหัสพนักงานในเครื่องนี้</label>
+          <div class="iw" id="kIdKb" hidden><input id="empId" placeholder="รหัสพนักงาน 4 หลัก" autocomplete="off" inputmode="numeric" maxlength="4"></div>
+          <label class="chk kp-rm"><input type="checkbox" id="remember" checked> จดจำรหัสพนักงานในเครื่องนี้</label>
           <button class="btn pri" id="kNext" type="button" disabled>ถัดไป</button>
         </div>
         <div id="kS2" hidden>
@@ -319,7 +326,7 @@ table{font-size:12px}th{padding:6px 4px}td{padding:6px 5px;word-break:break-word
         <div class="kp-ops"><button type="button" class="lk m" id="kAlt" hidden>ใช้แป้นตัวเลข</button></div>
         <div class="kp-pad" id="kPad"><button type="button" class="kk" data-k="1">1</button><button type="button" class="kk" data-k="2">2</button><button type="button" class="kk" data-k="3">3</button><button type="button" class="kk" data-k="4">4</button><button type="button" class="kk" data-k="5">5</button><button type="button" class="kk" data-k="6">6</button><button type="button" class="kk" data-k="7">7</button><button type="button" class="kk" data-k="8">8</button><button type="button" class="kk" data-k="9">9</button><button type="button" class="kk f" data-k="abc" aria-label="สลับไปใช้แป้นพิมพ์ตัวอักษร">ABC</button><button type="button" class="kk" data-k="0">0</button><button type="button" class="kk f" data-k="bk" aria-label="ลบ"><i class="fa-solid fa-delete-left"></i></button></div>
       </section>
-      <p class="bt">ลืมรหัสผ่าน? <button class="lk" id="bForgot">ตั้งรหัสผ่านใหม่ด้วยอีเมล</button><br><button class="lk m" id="bAdminOpen"><i class="fa-solid fa-gear"></i> สำหรับผู้ดูแลระบบ</button><span style="display:block;margin-top:14px;font-size:12px">&copy; Raksakon Payroll · ข้อมูลเป็นความลับ</span></p>
+      <p class="bt">ลืมรหัสผ่าน? <button class="lk" id="bForgot">ขอรีเซ็ตรหัสผ่าน</button><br><button class="lk m" id="bAdminOpen"><i class="fa-solid fa-gear"></i> สำหรับผู้ดูแลระบบ</button><span style="display:block;margin-top:14px;font-size:12px">&copy; Raksakon Payroll · ข้อมูลเป็นความลับ</span></p>
     </div>
   </div>
 </div>
@@ -381,6 +388,10 @@ table{font-size:12px}th{padding:6px 4px}td{padding:6px 5px;word-break:break-word
       <div class="card"><h3 class="ch"><i class="fa-solid fa-lock"></i> ความปลอดภัย</h3>
         <button class="item" id="bPwdOpen"><span class="ic"><i class="fa-solid fa-key"></i></span><span class="tx"><b>เปลี่ยนรหัสผ่าน</b><small>แนะนำให้เปลี่ยนเป็นระยะ</small></span><i class="go fa-solid fa-chevron-right"></i></button>
         <p class="note">ระบบออกจากระบบอัตโนมัติเมื่อไม่มีการใช้งาน 10 นาที</p></div>
+      <div class="card" id="cPush" hidden><h3 class="ch"><i class="fa-solid fa-bell"></i> แจ้งเตือนบนเครื่องนี้</h3>
+        <button class="item" id="bPush"><span class="ic"><i class="fa-solid fa-mobile-screen-button"></i></span><span class="tx"><b id="pushT">เปิดรับรหัสชั่วคราวทางแจ้งเตือน</b><small id="pushS">เมื่อลืมรหัสผ่าน ระบบจะส่งรหัสชั่วคราวมาที่เครื่องนี้</small></span><i class="go fa-solid fa-chevron-right"></i></button>
+        <button class="item" id="bPushTest" hidden><span class="ic"><i class="fa-solid fa-paper-plane"></i></span><span class="tx"><b>ส่งแจ้งเตือนทดสอบ</b><small>ตรวจว่าเครื่องนี้ได้รับแจ้งเตือนจริง (ใช้เวลา 1-2 นาที)</small></span><i class="go fa-solid fa-chevron-right"></i></button>
+        <p class="note" id="pushN"></p></div>
       <div class="card"><h3 class="ch"><i class="fa-solid fa-clock-rotate-left"></i> กิจกรรมล่าสุดของบัญชี</h3><div class="list" id="actList"></div></div>
       <button class="btn dgo" data-logout><i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ</button>
     </section>
@@ -401,7 +412,7 @@ table{font-size:12px}th{padding:6px 4px}td{padding:6px 5px;word-break:break-word
     <nav class="seg" id="anav" aria-label="เมนูผู้ดูแล">
       <button class="act" data-tab="tUp"><i class="fa-solid fa-cloud-arrow-up"></i><span>นำเข้า</span></button>
       <button data-tab="tHist"><i class="fa-solid fa-clock-rotate-left"></i><span>ประวัติ/ลบ</span></button>
-      <button data-tab="tPw"><i class="fa-solid fa-key"></i><span>รีเซ็ตรหัส</span></button>
+      <button data-tab="tPw"><i class="fa-solid fa-key"></i><span>รีเซ็ตรหัส</span><b class="nb" id="rqN" hidden>0</b></button>
     </nav>
     <main>
     <section id="tUp" class="pg">
@@ -417,10 +428,16 @@ table{font-size:12px}th{padding:6px 4px}td{padding:6px 5px;word-break:break-word
       <button class="btn pri" id="bUp"><i class="fa-solid fa-cloud-arrow-up"></i> ยืนยันนำเข้าข้อมูล</button>
     </section>
     <section id="tHist" class="pg" hidden><div class="card"><h3 class="ch"><i class="fa-solid fa-clock-rotate-left"></i> ประวัติการนำเข้า</h3><div class="list" id="histList"></div></div></section>
-    <section id="tPw" class="pg" hidden><div class="card"><h3 class="ch"><i class="fa-solid fa-key"></i> รีเซ็ตรหัสผ่านพนักงาน</h3>
-      <p class="note" style="margin:0 0 16px">ใช้กรณีพนักงานไม่มีอีเมลลงทะเบียน ระบบจะสร้างรหัสผ่านชั่วคราวให้</p>
-      <div class="fld" style="margin-bottom:14px"><label for="aEmp">รหัสพนักงาน</label><div class="iw"><input id="aEmp" placeholder="กรอกรหัสพนักงาน" autocomplete="off"></div></div>
-      <button class="btn pri" id="bAReset"><i class="fa-solid fa-unlock-keyhole"></i> รีเซ็ตรหัสผ่าน</button></div></section>
+    <section id="tPw" class="pg" hidden>
+      <div class="card"><h3 class="ch"><i class="fa-solid fa-bell"></i> คำขอรีเซ็ตรหัสผ่าน</h3>
+        <p class="note" style="margin:0 0 12px">พนักงานกด “ขอรีเซ็ตรหัสผ่าน” จากหน้าเข้าสู่ระบบ ให้ยืนยันตัวตนพนักงานก่อน แล้วกด “ออกรหัสชั่วคราว” และแจ้งรหัสให้พนักงานโดยตรง</p>
+        <div class="list" id="rqList"></div>
+      </div>
+      <div class="card"><h3 class="ch"><i class="fa-solid fa-key"></i> รีเซ็ตด้วยรหัสพนักงาน</h3>
+        <p class="note" style="margin:0 0 16px">ใช้เมื่อพนักงานมาแจ้งโดยตรง ระบบจะสร้างรหัสผ่านชั่วคราวให้</p>
+        <div class="fld" style="margin-bottom:14px"><label for="aEmp">รหัสพนักงาน</label><div class="iw"><input id="aEmp" placeholder="กรอกรหัสพนักงาน" autocomplete="off"></div></div>
+        <button class="btn pri" id="bAReset"><i class="fa-solid fa-unlock-keyhole"></i> รีเซ็ตรหัสผ่าน</button></div>
+    </section>
   </main>
   </div>
 </div>
@@ -515,17 +532,23 @@ table{font-size:12px}th{padding:6px 4px}td{padding:6px 5px;word-break:break-word
 </dialog>
 
 <dialog id="dForgot">
-  <div class="di"><i class="fa-solid fa-unlock-keyhole"></i></div><h3>ตั้งรหัสผ่านใหม่</h3>
+  <div class="di"><i class="fa-solid fa-unlock-keyhole"></i></div><h3>ขอรีเซ็ตรหัสผ่าน</h3>
   <p id="fMsg"></p>
-  <div class="fld"><label for="fId">รหัสพนักงาน</label><div class="iw"><input id="fId" autocomplete="off"><i class="lf fa-solid fa-id-badge"></i></div></div>
-  <div id="fStep2" hidden>
-    <div class="fld"><label for="fOtp">รหัสยืนยัน 6 หลัก</label><div class="iw"><input id="fOtp" inputmode="numeric" maxlength="6" autocomplete="off"><i class="lf fa-solid fa-hashtag"></i></div></div>
-    <div class="fld"><label for="fNew">รหัสผ่านใหม่ (อย่างน้อย 4 ตัว)</label><div class="iw"><input id="fNew" type="password"><i class="lf fa-solid fa-lock"></i></div></div>
-    <div class="fld"><label for="fCon">ยืนยันรหัสผ่านใหม่</label><div class="iw"><input id="fCon" type="password"><i class="lf fa-solid fa-circle-check"></i></div></div>
+  <div id="fStep1">
+    <div class="fld"><label for="fId">รหัสพนักงาน</label><div class="iw"><input id="fId" inputmode="numeric" autocomplete="off"><i class="lf fa-solid fa-id-badge"></i></div></div>
   </div>
   <div id="fErr" class="al e" hidden></div>
   <div class="dash"></div>
-  <div class="rw"><button class="btn sc" data-close>ยกเลิก</button><button class="btn pri" id="bFSend">ส่งรหัสยืนยัน</button><button class="btn pri" id="bFSave" hidden>บันทึก</button></div>
+  <div class="rw"><button class="btn sc" data-close id="bFClose">ยกเลิก</button><button class="btn pri" id="bFSend">ส่งคำขอ</button></div>
+</dialog>
+
+<dialog id="dTemp">
+  <div class="di"><i class="fa-solid fa-key"></i></div><h3>รหัสผ่านชั่วคราว</h3>
+  <p id="tMsg">แตะปุ่มด้านล่างเพื่อรับรหัสผ่านชั่วคราว ใช้ได้ครั้งเดียว และรหัสผ่านเดิมของท่านจะถูกแทนที่ทันที</p>
+  <div id="tBox" class="tbox" hidden></div>
+  <div id="tErr" class="al e" hidden></div>
+  <div class="dash"></div>
+  <div class="rw"><button class="btn sc" data-close id="bTClose">ปิด</button><button class="btn pri" id="bTGet">รับรหัสผ่านชั่วคราว</button><button class="btn pri" id="bTLogin" hidden>เข้าสู่ระบบและตั้งรหัสใหม่</button></div>
 </dialog>
 
 <dialog id="dDel">
@@ -581,7 +604,7 @@ function show(v) { ['app', 'shell', 'adm', 'report'].forEach(i => $(i).hidden = 
 function go(p) {
   ['pHome', 'pSlips', 'pAcc'].forEach(i => { $(i).hidden = i !== p; });
   $('hd2').hidden = p !== 'pHome';
-  from = p; show('shell'); if (p === 'pAcc') loadActivity();
+  from = p; show('shell'); if (p === 'pAcc') { loadActivity(); pushRefresh(); }
 }
 let tt; function toast(m) { const e = $('snack'); e.textContent = m; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 3000); }
 function notify(title, msg) { $('aT').textContent = title; $('aM').textContent = msg || ''; $('dAlert').showModal(); }
@@ -627,9 +650,10 @@ on('bLogin', async () => {
   const id = $('empId').value.trim(), pw = $('empPwd').value.trim(), err = $('lErr');
   if (!id || !pw) return setErr(err, 'กรุณากรอกรหัสพนักงานและรหัสผ่าน');
   const r = await run('login', id, pw);
-  if (!r.ok) { $('empPwd').value = ''; kSync(); return setErr(err, r.locked ? 'กรอกผิดหลายครั้ง กรุณารอ 10 นาทีแล้วลองใหม่' : 'รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง'); }
+  if (!r.ok) { tempLogin = ''; $('empPwd').value = ''; kSync(); return setErr(err, r.locked ? 'กรอกผิดหลายครั้ง กรุณารอ 10 นาทีแล้วลองใหม่' : 'รหัสพนักงานหรือรหัสผ่านไม่ถูกต้อง'); }
   err.hidden = true; token = r.token; idleAt = Date.now();
   store.set('empId', $('remember').checked ? id : '');
+  store.set('pwl_' + id, $('remember').checked ? String(pw.length) : ''); // จำเฉพาะ "ความยาว" รหัสผ่านบนเครื่องนี้ เพื่อเข้าสู่ระบบอัตโนมัติเมื่อกดครบ (ไม่เก็บรหัสผ่าน)
   user = {id: id, name: r.name, dept: r.dept}; slips = r.slips; yr = '';
   $('empPwd').value = '';
   $('ava').textContent = r.name.replace(/^(นาย|นางสาว|นาง|น\.ส\.)\s*/, '').charAt(0);
@@ -638,6 +662,7 @@ on('bLogin', async () => {
   $('hi').textContent = r.name; $('hSub').textContent = 'พนักงาน · รหัส ' + id + (r.dept ? ' · DP ' + r.dept : '');
   $('pAva').textContent = $('ava').textContent;
   render(); go('pHome');
+  if (tempLogin) { const t = tempLogin; tempLogin = ''; $('bPwdOpen').click(); $('pOld').value = t; toast('ตั้งรหัสผ่านใหม่ของท่านได้เลย'); }
   memo = {}; if (r.d0) memo[r.d0.Month] = r.d0; // สลิปล่าสุดมากับการล็อกอินแล้ว เปิดดูได้ทันที
   run('afterLogin', token).then(x => { if (x && x.last && x.last !== 'นี่คือการเข้าใช้งานครั้งแรก' && token) toast('เข้าใช้งานล่าสุด: ' + x.last); }).catch(() => {});
 });
@@ -706,6 +731,7 @@ on('bPwdSave', async () => {
   if (n !== c) return setErr(e, 'รหัสผ่านและการยืนยันไม่ตรงกัน');
   const r = await run('changePassword', token, o, n);
   if (!r.ok) return setErr(e, 'รหัสผ่านปัจจุบันไม่ถูกต้อง (หรือถูกล็อกชั่วคราว)');
+  if (store.get('pwl_' + user.id)) store.set('pwl_' + user.id, String(n.length));
   $('dPwd').close(); toast('เปลี่ยนรหัสผ่านสำเร็จ'); loadActivity();
 });
 
@@ -720,13 +746,14 @@ on('bAdmin', async () => {
   const n = new Date(), y = n.getFullYear() + 543;
   $('aMo').innerHTML = FM.map((f, i) => `<option value="${String(i + 1).padStart(2, '0')}"${i === n.getMonth() ? ' selected' : ''}>${f}</option>`).join('');
   $('aY').innerHTML = [y - 3, y - 2, y - 1, y, y + 1].map(v => `<option${v === y ? ' selected' : ''}>${v}</option>`).join(''); $('fname').textContent = DEF;
-  tab('tUp'); show('adm'); loadHist(); lib('xlsx').catch(() => {});
+  tab('tUp'); show('adm'); loadHist(); loadReq(); lib('xlsx').catch(() => {});
 });
 
 function tab(id) {
   ['tUp', 'tHist', 'tPw'].forEach(t => $(t).hidden = t !== id);
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('act', b.dataset.tab === id));
   if (id === 'tHist') loadHist();
+  if (id === 'tPw') loadReq();
 }
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
 
@@ -790,30 +817,46 @@ on('bUp', async () => {
 });
 
 
-/* ---- ลืมรหัสผ่าน (OTP ทางอีเมล) ---- */
+/* ---- ขอรีเซ็ตรหัสผ่าน (ไม่ใช้อีเมล: ส่งรหัสทาง Web Push หรือส่งคำขอให้ฝ่ายบุคคล) ---- */
 function fStep(n) {
-  $('fStep2').hidden = n !== 2; $('bFSend').hidden = n === 2; $('bFSave').hidden = n !== 2; $('fId').readOnly = n === 2; $('fErr').hidden = true;
+  $('fStep1').hidden = n === 2; $('bFSend').hidden = n === 2; $('fErr').hidden = true;
+  $('bFClose').textContent = n === 2 ? 'ปิด' : 'ยกเลิก';
   $('fMsg').textContent = n === 2
-    ? 'หากรหัสพนักงานถูกต้อง ระบบส่งรหัสยืนยันไปยังอีเมลที่ลงทะเบียนไว้แล้ว (อายุ 10 นาที) หากไม่ได้รับภายใน 2 นาที กรุณาติดต่อฝ่ายทรัพยากรบุคคล'
-    : 'กรอกรหัสพนักงาน ระบบจะส่งรหัสยืนยัน 6 หลักไปยังอีเมลที่ลงทะเบียนไว้';
+    ? 'รับคำขอแล้ว หากเครื่องของท่านเปิดรับแจ้งเตือนไว้ จะมีข้อความ “Payslip: รหัสผ่านชั่วคราว” ภายใน 1-2 นาที ให้แตะเพื่อรับรหัส (ใช้ได้ครั้งเดียว ภายใน 10 นาที) หากไม่ได้รับแจ้งเตือน ให้ติดต่อฝ่ายทรัพยากรบุคคลเพื่อรับรหัสผ่านชั่วคราว'
+    : 'กรอกรหัสพนักงาน ระบบจะส่งรหัสผ่านชั่วคราวไปยังเครื่องที่เปิดรับแจ้งเตือนไว้ หากไม่เคยเปิด คำขอจะส่งให้ฝ่ายทรัพยากรบุคคลออกรหัสให้';
 }
-$('bForgot').onclick = () => { $('fId').value = $('empId').value; ['fOtp', 'fNew', 'fCon'].forEach(i => $(i).value = ''); fStep(1); $('dForgot').showModal(); };
+$('bForgot').onclick = () => { $('fId').value = $('empId').value; fStep(1); $('dForgot').showModal(); };
 on('bFSend', async () => {
   const id = $('fId').value.trim();
   if (!id) return setErr($('fErr'), 'กรุณากรอกรหัสพนักงาน');
   const r = await run('requestReset', id);
-  if (!r.ok) return setErr($('fErr'), r.locked ? 'ขอรหัสบ่อยเกินไป กรุณารอ 30 นาที' : 'ไม่สามารถดำเนินการได้');
+  if (!r.ok) return setErr($('fErr'), r.locked ? 'ขอบ่อยเกินไป กรุณารอสักครู่หรือติดต่อฝ่ายบุคคลโดยตรง' : 'ไม่สามารถดำเนินการได้');
   fStep(2);
 });
-on('bFSave', async () => {
-  const id = $('fId').value.trim(), o = $('fOtp').value.trim(), n = $('fNew').value.trim(), c = $('fCon').value.trim(), e = $('fErr');
-  if (!o || !n || !c) return setErr(e, 'กรุณากรอกข้อมูลให้ครบถ้วน');
-  if (n.length < 4) return setErr(e, 'รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัว');
-  if (n !== c) return setErr(e, 'รหัสผ่านและการยืนยันไม่ตรงกัน');
-  const r = await run('confirmReset', id, o, n);
-  if (!r.ok) return setErr(e, r.msg);
-  $('dForgot').close(); $('empId').value = id; $('empPwd').value = ''; kReset();
-  notify('ตั้งรหัสผ่านใหม่สำเร็จ', 'กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่');
+
+/* ---- แอดมิน: คำขอรีเซ็ตรหัสผ่าน ---- */
+async function loadReq() {
+  let r;
+  try { r = await run('adminListRequests', token); } catch (e) { return fail(e); }
+  const n = r.wait.length, nb = $('rqN');
+  nb.textContent = n; nb.hidden = !n;
+  const it = (x, done) => `<div class="item nc rq${done ? ' dn' : ''}"><span class="ic"><i class="fa-solid ${done ? 'fa-circle-check' : 'fa-user-clock'}"></i></span><span class="tx"><b>${esc(x.name || '-')} · ${esc(x.id)}</b><small>${done ? esc(x.st) + ' ' + esc(x.by) : 'ขอเมื่อ ' + esc(x.at)}</small></span>`
+    + (done ? '' : `<button class="btn pri sb" data-rqok="${esc(x.id)}">ออกรหัสชั่วคราว</button><button class="btn sc sb" data-rqno="${esc(x.id)}">ปิดคำขอ</button>`) + '</div>';
+  $('rqList').innerHTML = (n ? r.wait.map(x => it(x, 0)).join('') : '<div class="empty">ไม่มีคำขอที่รอดำเนินการ</div>')
+    + (r.done.length ? '<p class="note" style="margin:14px 0 8px">ดำเนินการล่าสุด</p>' + r.done.map(x => it(x, 1)).join('') : '');
+}
+document.addEventListener('click', async e => {
+  const ok = e.target.closest('[data-rqok]'), no = e.target.closest('[data-rqno]');
+  if (!ok && !no) return;
+  const id = (ok || no).dataset.rqok || (no && no.dataset.rqno);
+  if (ok) {
+    const r = await run('adminResetPassword', token, id);
+    if (!r.ok) { notify('ไม่พบพนักงาน', 'ไม่พบรหัสพนักงานนี้ในระบบ'); return loadReq(); }
+    notify('ออกรหัสชั่วคราวแล้ว', `${r.name} (${id}): รหัสผ่านชั่วคราวคือ ${r.temp} กรุณาแจ้งพนักงานโดยตรง และให้เปลี่ยนรหัสผ่านหลังเข้าสู่ระบบ`);
+  } else {
+    await run('adminDismissRequest', token, id); toast('ปิดคำขอแล้ว');
+  }
+  loadReq();
 });
 
 /* ---- แอดมิน: ลบข้อมูลรายเดือน / รีเซ็ตรหัสผ่านพนักงาน ---- */
@@ -838,7 +881,7 @@ on('bAReset', async () => {
   const r = await run('adminResetPassword', token, id);
   if (!r.ok) return notify('ไม่พบพนักงาน', 'ไม่พบรหัสพนักงานนี้ในระบบ');
   $('aEmp').value = '';
-  notify('รีเซ็ตรหัสผ่านสำเร็จ', `${r.name}: รหัสผ่านชั่วคราวคือ ${r.temp} กรุณาแจ้งพนักงานและให้เปลี่ยนรหัสผ่านหลังเข้าสู่ระบบ`);
+  notify('รีเซ็ตรหัสผ่านสำเร็จ', `${r.name}: รหัสผ่านชั่วคราวคือ ${r.temp} กรุณาแจ้งพนักงานและให้เปลี่ยนรหัสผ่านหลังเข้าสู่ระบบ`); loadReq();
 });
 
 /* ---- แสดงสลิป A4 ---- */
@@ -921,35 +964,38 @@ on('bPdf', async () => {
 const K = {step: 1, kb: {1: false, 2: false}, show: false};
 const kIn = () => $(K.step === 1 ? 'empId' : 'empPwd');
 function kSync() {
-  const id = $('empId').value, pw = $('empPwd').value, n = Math.min(7, Math.max(4, id.length + 1));
-  $('kIdBx').innerHTML = id.length > 7
-    ? `<div class="kb w on">${esc(id)}</div>`
-    : Array.from({length: n}, (_, i) => `<div class="kb${i === id.length ? ' on' : ''}">${esc(id[i] || '')}</div>`).join('');
-  $('kPwBx').classList.toggle('on', true);
-  $('kPwBx').innerHTML = !pw ? '<span class="ph">กดตัวเลขเพื่อใส่รหัสผ่าน</span>' : K.show ? esc(pw) : '<span class="dt"></span>'.repeat(pw.length);
+  const id = $('empId').value, pw = $('empPwd').value;
+  $('kIdBx').innerHTML = Array.from({length: 4}, (_, i) => `<div class="kb${i === id.length ? ' on' : ''}">${esc(id[i] || '')}</div>`).join('');
+  $('kPwBx').classList.add('on');
+  // วงกลมตามจำนวนตัวอักษรของรหัสผ่านที่กด (อย่างน้อย 4 วงให้เห็นเป็นช่องว่าง)
+  $('kPwBx').innerHTML = Array.from({length: Math.max(4, pw.length)}, (_, i) => i >= pw.length ? '<span class="dt"></span>' : K.show ? `<span class="ch">${esc(pw[i])}</span>` : '<span class="dt f"></span>').join('');
   $('kIdTx').textContent = id.trim();
-  $('kNext').disabled = !id.trim(); $('bLogin').disabled = !pw.trim();
+  $('kNext').disabled = id.trim().length !== 4; $('bLogin').disabled = !pw.trim();
 }
 function kMode() {
   const kb = K.kb[K.step];
-  $('kPad').hidden = kb; $('kAlt').hidden = !kb;
+  $('kPad').querySelector('[data-k=abc]').style.visibility = K.step === 1 ? 'hidden' : '';
+  $('kPad').hidden = kb; $('kAlt').hidden = !kb; $('kNext').hidden = !(K.step === 1 && kb);
   $('kIdBx').hidden = K.step !== 1 || kb; $('kIdKb').hidden = K.step !== 1 || !kb;
   $('kPwBx').parentElement.hidden = K.step !== 2 || kb; $('kPwKb').hidden = K.step !== 2 || !kb; $('kShow').hidden = kb;
   if (kb) setTimeout(() => kIn().focus(), 30);
 }
 function kStep(n) { K.step = n; $('kS1').hidden = n !== 1; $('kS2').hidden = n !== 2; $('lErr').hidden = true; kMode(); kSync(); }
-function kReset() { K.show = false; $('kShow').textContent = 'แสดงรหัส'; K.kb = {1: false, 2: false}; kStep($('empId').value.trim() ? 2 : 1); }
+function kReset() { K.show = false; $('kShow').textContent = 'แสดงรหัส'; K.kb = {1: false, 2: false}; kStep($('empId').value.trim().length === 4 ? 2 : 1); }
 function kKey(k) {
-  const inp = kIn(), max = K.step === 1 ? 20 : 40;
+  const inp = kIn(), max = K.step === 1 ? 4 : 40;
   if (k === 'bk') inp.value = inp.value.slice(0, -1); else if (inp.value.length < max) inp.value += k;
   $('lErr').hidden = true; kSync();
+  const L = +store.get('pwl_' + $('empId').value) || 0; // รู้ความยาวรหัสผ่านจากการเข้าสู่ระบบสำเร็จครั้งก่อน -> กดครบแล้วเข้าให้เอง
+  if (K.step === 2 && L && inp.value.length === L) setTimeout(() => { if (K.step === 2 && $('empPwd').value.length === L) $('bLogin').click(); }, 200);
+  if (K.step === 1 && inp.value.length === 4) setTimeout(() => { if ($('empId').value.length === 4 && K.step === 1) kStep(2); }, 180); // ครบ 4 หลักไปขั้นรหัสผ่านเอง
 }
 $('kPad').onclick = e => {
   const b = e.target.closest('[data-k]'); if (!b) return;
   if (b.dataset.k === 'abc') { K.kb[K.step] = true; kMode(); } else kKey(b.dataset.k);
 };
 $('kAlt').onclick = () => { K.kb[K.step] = false; kMode(); };
-$('kNext').onclick = () => { if ($('empId').value.trim()) kStep(2); };
+$('kNext').onclick = () => { if ($('empId').value.trim().length === 4) kStep(2); };
 $('kChg').onclick = () => kStep(1);
 $('kShow').onclick = () => { K.show = !K.show; $('kShow').textContent = K.show ? 'ซ่อนรหัส' : 'แสดงรหัส'; kSync(); };
 $('empId').oninput = $('empPwd').oninput = () => { $('lErr').hidden = true; kSync(); };
@@ -960,6 +1006,72 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Backspace') kKey('bk');
   else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON') (K.step === 1 ? $('kNext') : $('bLogin')).click();
 });
+
+/* ---- แจ้งเตือน Web Push (ใช้ได้เฉพาะเมื่อเข้าผ่านหน้า GitHub Pages) ---- */
+let tempLogin = '', RT = '';
+const PUSH = {cfg: null, sub: null, synced: false};
+const pushOk = () => !inGAS && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const devLabel = () => isIOS ? 'iPhone/iPad' : /Android/.test(navigator.userAgent) ? 'Android' : /Windows/.test(navigator.userAgent) ? 'Windows' : /Mac/.test(navigator.userAgent) ? 'Mac' : 'อื่นๆ';
+const b64u8 = b => { const r = atob((b + '='.repeat((4 - b.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+const swReady = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('เปิดระบบแจ้งเตือนไม่สำเร็จ กรุณาโหลดหน้านี้ใหม่แล้วลองอีกครั้ง')), 5000))]);
+if (!inGAS) {
+  [['manifest', 'manifest.webmanifest'], ['apple-touch-icon', 'icon-192.png']].forEach(([rel, href]) => { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l); });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+async function pushRefresh() {
+  if (inGAS) return;
+  if (!PUSH.cfg) { try { PUSH.cfg = await run('pushInfo'); } catch (e) { PUSH.cfg = {on: false}; } }
+  $('cPush').hidden = !PUSH.cfg.on; if (!PUSH.cfg.on) return;
+  let sub = null;
+  if (pushOk() && Notification.permission === 'granted') { try { sub = await (await swReady()).pushManager.getSubscription(); } catch (e) {} }
+  PUSH.sub = sub;
+  $('pushT').textContent = sub ? 'แจ้งเตือนเปิดอยู่บนเครื่องนี้' : 'เปิดรับรหัสชั่วคราวทางแจ้งเตือน';
+  $('pushS').textContent = sub ? 'แตะเพื่อปิดการแจ้งเตือนบนเครื่องนี้' : 'เมื่อลืมรหัสผ่าน ระบบจะส่งรหัสชั่วคราวมาที่เครื่องนี้';
+  $('bPushTest').hidden = !sub;
+  $('pushN').textContent = pushOk() ? '' : isIOS ? 'iPhone/iPad: กด “แชร์” แล้วเลือก “เพิ่มไปยังหน้าจอโฮม” จากนั้นเปิดจากไอคอนบนหน้าจอโฮม จึงจะเปิดแจ้งเตือนได้' : 'เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน ลองใช้ Chrome หรือ Safari รุ่นล่าสุด';
+  if (sub && token && !PUSH.synced) { PUSH.synced = true; run('pushSubscribe', token, sub.toJSON(), devLabel()).catch(() => { PUSH.synced = false; }); } // ยืนยันเครื่องนี้กับระบบอีกครั้ง (กันข้อมูลหาย)
+}
+on('bPush', async () => {
+  if (!pushOk()) return notify('เครื่องนี้ยังใช้ไม่ได้', isIOS ? 'iPhone/iPad ต้องกด “แชร์” แล้วเลือก “เพิ่มไปยังหน้าจอโฮม” จากนั้นเปิดระบบจากไอคอนบนหน้าจอโฮม จึงจะเปิดแจ้งเตือนได้' : 'เบราว์เซอร์นี้ไม่รองรับการแจ้งเตือน ลองใช้ Chrome หรือ Safari รุ่นล่าสุด');
+  const reg = await swReady();
+  if (PUSH.sub) {
+    const ep = PUSH.sub.endpoint; await PUSH.sub.unsubscribe(); PUSH.sub = null; PUSH.synced = false;
+    await run('pushUnsubscribe', token, ep).catch(() => {}); toast('ปิดการแจ้งเตือนบนเครื่องนี้แล้ว'); return setTimeout(pushRefresh, 50);
+  }
+  if (await Notification.requestPermission() !== 'granted') return notify('ยังไม่ได้อนุญาตการแจ้งเตือน', 'กรุณาอนุญาตการแจ้งเตือนของเว็บนี้ในเบราว์เซอร์ แล้วกดเปิดอีกครั้ง');
+  const sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64u8(PUSH.cfg.key)});
+  await run('pushSubscribe', token, sub.toJSON(), devLabel());
+  PUSH.synced = true; toast('เปิดการแจ้งเตือนบนเครื่องนี้แล้ว'); setTimeout(pushRefresh, 50);
+});
+on('bPushTest', async () => {
+  const r = await run('pushTest', token);
+  if (r.locked) return notify('ทดสอบบ่อยเกินไป', 'ทดสอบได้ 3 ครั้งต่อชั่วโมง กรุณารอสักครู่');
+  if (!r.ok) return notify('ส่งไม่สำเร็จ', 'ยังส่งแจ้งเตือนทดสอบไม่ได้ กรุณาลองปิดแล้วเปิดการแจ้งเตือนใหม่');
+  toast('ส่งแล้ว รอประมาณ 1-2 นาที');
+});
+
+// แตะการแจ้งเตือน "รหัสผ่านชั่วคราว": ลิงก์มี ?rt=<ตั๋วใช้ครั้งเดียว> ; ตั๋วจะถูกใช้เมื่อกดปุ่มรับรหัสเท่านั้น
+(() => {
+  const rt = new URLSearchParams(location.search).get('rt');
+  if (!rt) return;
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  RT = rt;
+  $('dPrivacy').addEventListener('close', () => { $('tErr').hidden = true; $('dTemp').showModal(); }, {once: true});
+})();
+on('bTGet', async () => {
+  const r = await run('redeemReset', RT); RT = '';
+  if (!r.ok) { $('bTGet').hidden = true; $('tMsg').textContent = ''; return setErr($('tErr'), 'ลิงก์นี้หมดอายุหรือถูกใช้ไปแล้ว กรุณากด “ขอรีเซ็ตรหัสผ่าน” จากหน้าเข้าสู่ระบบอีกครั้ง'); }
+  $('tErr').hidden = true; $('bTGet').hidden = true; $('bTLogin').hidden = false; $('bTClose').hidden = true;
+  $('tBox').textContent = r.temp; $('tBox').hidden = false; $('bTLogin').dataset.id = r.id; $('bTLogin').dataset.pw = r.temp;
+  $('tMsg').textContent = 'รหัสผ่านชั่วคราวของรหัสพนักงาน ' + r.id + ' (ตัวพิมพ์ใหญ่) กด “เข้าสู่ระบบและตั้งรหัสใหม่” ได้ทันที';
+});
+$('bTLogin').onclick = () => {
+  const id = $('bTLogin').dataset.id, pw = $('bTLogin').dataset.pw;
+  $('dTemp').close(); $('empId').value = id; $('empPwd').value = pw; tempLogin = pw; kSync(); $('bLogin').click();
+};
+$('dTemp').addEventListener('cancel', e => { if (!$('tBox').hidden) e.preventDefault(); }); // กันปิดด้วย Esc ขณะแสดงรหัส (รหัสแสดงครั้งเดียว)
+$('dTemp').addEventListener('close', () => { $('tBox').textContent = ''; $('tBox').hidden = true; delete $('bTLogin').dataset.pw; });
 
 /* ---- เริ่มต้น ---- */
 const saved = store.get('empId');
